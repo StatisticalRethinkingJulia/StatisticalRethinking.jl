@@ -32,7 +32,8 @@ function precis(df::DataFrame; io = stdout, digits = 4, depth = Inf, alpha = 0.1
         d[:, col] .= round.(d[:, col], digits = digits)
     end
 
-    pretty_table(io, d, show_subheader = false, vlines = [0, 1, 7])
+    pretty_table(io, d; show_first_column_label_only = true,
+        table_format = TextTableFormat(vertical_lines_at_data_columns = [1]))
 end
 
 export

@@ -31,12 +31,6 @@ jobs:
           - os: macOS-latest
             arch: x86
     steps:
-      - name: Install extra dependency on main branch
-        shell: julia --project=. {0}
-        run: |
-          println(pwd())
-          println(ENV["JULIA_CMDSTAN_HOME"])
-          println(ENV["HOME"])
       - run: |
           OLDWD=`pwd`
           cd ~
@@ -53,6 +47,12 @@ jobs:
         with:
           version: ${{ matrix.version }}
           arch: ${{ matrix.arch }}
+      - name: Show environment
+        shell: julia --project=. {0}
+        run: |
+          println(pwd())
+          println(ENV["JULIA_CMDSTAN_HOME"])
+          println(ENV["HOME"])
       - uses: julia-actions/cache@v2
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1

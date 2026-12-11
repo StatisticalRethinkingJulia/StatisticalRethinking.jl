@@ -5,101 +5,85 @@
 |:-------------------------------------------------------------------------------:|:-------------------------------------------------------------------------------:|:-----------------------------------------------------------------------------------------------:|
 |![][project-status-img] | [![][docs-stable-img]][docs-stable-url] [![][docs-dev-img]][docs-dev-url] | ![][CI-build] |
 
-## Note
-
-After many years I have decided to step away from my work with Stan and Julia. My plan is to be around until the end of 2024 for support if someone decides to step in and take over further development and maintenance work.
-
-At the end of 2024 I'll archive the different packages and projects included in the Github organisations StanJulia, StatisticalRethingJulia and RegressionAndOtherStoriesJulia if no one is interested (and time-wise able!) to take on this work.
-
-I have thoroughly enjoyed working on both Julia and Stan and see both projects mature during the last 15 or so years. And I will always be grateful for the many folks who have helped me on numerous occasions. Both the Julia and the Stan community are awesome to work with! Thanks a lot!
-
 ## Purpose of this package
 
 The StatisticalRethinking.jl `package` contains functions comparable to the functions in the R package "rethinking" associated with the book [Statistical Rethinking](https://xcelab.net/rm/statistical-rethinking/) by Richard McElreath. 
 
-These functions are used in Jupyter and  Pluto notebook `projects` specifically intended for hands-on use while studying the book or taking the course.
+Its functions and datasets are used by `projects` with Pluto or Jupyter notebooks, intended for hands-on use while studying the book or taking the course.
 
-Currently there are 3 of these notebook projects:
+## Notebook projects
 
-1. Max Lapan's [rethinking-2ed-julia](https://github.com/Shmuma/rethinking-2ed-julia) which uses Turing.jl and Jupyter notebooks.
+To work through the book using Julia, pick one of these projects:
 
-2. The [SR2TuringPluto.jl](https://github.com/StatisticalRethinkingJulia/SR2TuringPluto.jl) project, also Turing.jl based but using Pluto.jl instead of Jupyter. It is based on Max Lapan's work above.
+| Project | Mcmc package | Notebooks |
+|:--------|:-------------|:----------|
+| [StatisticalRethinkingCmdStanPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl) | Stan, through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) v7 | Pluto |
+| [SR2StanPluto.jl](https://github.com/StatisticalRethinkingJulia/SR2StanPluto.jl) | Stan, through StanSample.jl and StanQuap.jl (the older version of the project above) | Pluto |
+| [SR2TuringPluto.jl](https://github.com/StatisticalRethinkingJulia/SR2TuringPluto.jl) | Turing.jl (based on Max Lapan's work below) | Pluto |
+| [rethinking-2ed-julia](https://github.com/Shmuma/rethinking-2ed-julia) by Max Lapan | Turing.jl | Jupyter |
 
-3. The [SR2StanPluto.jl](https://github.com/StatisticalRethinkingJulia/SR2StanPluto.jl) project, which uses Stan as implemented in StanSample.jl and StanQuap.jl. See [StanJulia](https://github.com/StanJulia).
+The Turing.jl versions of the models are also available as a package with web pages: [TuringModels.jl](https://github.com/StatisticalRethinkingJulia/TuringModels.jl).
 
-There is a fourth option to study the Turing.jl versions of the models in the Statistical Rethinking book which is in the form of a package and Franklin web pages: [TuringModels.jl](https://github.com/StatisticalRethinkingJulia/TuringModels.jl).
+StatisticalRethinkingCmdStanPluto.jl doesn't need StatisticalRethinking.jl: the functions and datasets it uses are in [StatisticalRethinkingCmdStanPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl).
 
-## Why a StatisticalRethinking v4?
+## Installation
 
-Over time more options become available to express the material covered in Statistical Rethinking, e.g. the use of KeyedArrays (provided by [AxisKeys.jl](https://github.com/JuliaArrays/AxisArrays.jl)) for the representation of mcmc chains. 
+To install the package (from the REPL):
 
-Other examples are the recently developed [ParetoSmooth.jl](https://github.com/TuringLang/ParetoSmooth.jl) which could be used in the PSIS related examples as a replacement for ParetoSmoothedImportanceSampling.jl and the preliminary work by [SHMUMA](https://github.com/Shmuma/Dagitty.jl) on Dagitty.jl (a potential replacement for StructuralCausalModels.jl).
+```
+] add StatisticalRethinking
+```
 
-While StatisticalRethinking v3 focused on making StatisticalRethinking.jl mcmc package independent, StatisticalRethinking v4 aims at de-coupling it from a specific graphical package and thus enables new choices for graphics, e.g. using Makie.jl and AlgebraOfGraphics.jl.
+In most cases this package will be a dependency of another package or project, e.g. SR2TuringPluto.jl.
 
-StatisticalRethinking.jl v4 also fits better with the new setup of Pluto notebooks which keep track of used package versions in the notebooks themselves ([see here](https://github.com/fonsp/Pluto.jl/wiki/🎁-Package-management)).
+## Workflow
 
-## Workflow of StatisticalRethinkingJulia (v4):
+1. Prepare the data, typically using CSV.jl, DataFrames.jl, StatsBase.jl and Statistics.jl. Simulated data needs Distributions.jl and a few functions in StatisticalRethinking.jl.
 
-1. Data preparation, typically using CSV.jl, DataFrames.jl and some statistical methods from StatsBase.jl and Statistics.jl. In some cases simulations are used which need Distributions.jl and a few special methods (available in StatisticalRethinking.jl).
+2. Define the mcmc model, e.g. using Turing.jl or StanSample.jl, and obtain draws from the model.
 
-2. Define the mcmc model, e.g. using StanSample.jl or Turing.jl, and obtain draws from the model.
+3. Convert the draws to a DataFrame for further processing.
 
-3. Capture the draws for further processing. In Turing that is usually done using MCMCChains.jl, in StanSample.jl v4 it's mostly in the form of a DataFrame, a StanTable, a KeyedArray chains (obtained from AxisKeys.jl).
+4. Inspect the draws using statistical and visual methods. StatisticalRethinking.jl doesn't depend on a graphical package. [StatisticalRethinkingPlots.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingPlots.jl) contains functions based on Plots.jl.
 
-4. For further processing, the projects nearly always convert chains to a DataFrame.
-
-5. Inspect the chains using statistical and visual methods. In many cases this will need one or more statistical packages and one of the graphical options.
-
-Currently visual options are StatsPlots/Plots based, e.g. in MCMCChains.jl and StatisticalRethinkingPlots.jl.
-
-5. The above 5 steps could all be done by just using StanSample.jl or Turing.jl.
+These steps could all be done by just using Turing.jl or Stan.
 
 **The book Statistical Rethinking has a different objective and studies how models compare, how models can help (or mislead) and why multilevel modeling might help in some cases.**
 
-6. For this, additional packages are available, explained and demonstrated, e.g. StructuralCausalModels.jl, ParetoSmoothedImportanceSampling.jl and quite a few more.
+StatisticalRethinking.jl uses two packages for this:
 
-## Using StatisticalRethinking v4
-
-To work through the StatisticalRethinking book using Julia and Turing or Stan, download either one of the above mentioned `projects` and start Pluto (or Jupyter).
-
-An early, experimental version of [StructuralCausalModels.jl](https://github.com/StatisticalRethinkingJulia/StructuralCausalModels.jl) is also included as a dependency in the StatisticalRethinking.jl package.
-
-In the meantime I will definitely keep my eyes on [Dagitty.jl](https://github.com/Shmuma/Dagitty.jl), [Omega.jl](https://github.com/zenna/Omega.jl) and [CausalInference.jl](https://github.com/mschauer/CausalInference.jl). In particular Dagitty.jl has very similar objectives as StructuralCausalModels.jl and over time might replace it in the StatisticalRethinkingJulia ecosystem. For now, StructuralCausalModels does provide ways to convert DAGs to Dagitty and ggm formats.
-
-Similarly, a dependency [ParetoSmoothedImportanceSampling.jl](https://github.com/StatisticalRethinkingJulia/ParetoSmoothedImportanceSampling.jl) is used which provides PSIS and WAIC statistics for model comparison.
+* [ParetoSmoothedImportanceSampling.jl](https://github.com/StatisticalRethinkingJulia/ParetoSmoothedImportanceSampling.jl) provides the PSIS and WAIC statistics for model comparison.
+* [StructuralCausalModels.jl](https://github.com/StatisticalRethinkingJulia/StructuralCausalModels.jl) is an early, experimental package for causal models (DAGs). [CausalInference.jl](https://github.com/mschauer/CausalInference.jl) and [Dagitty.jl](https://github.com/Shmuma/Dagitty.jl) are alternatives.
 
 ## Versions
 
-As listed in issue [#145](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/issues/145#issue-1064657635) recently it was noticed that some very old Jupyter notebook files are still present which makes an initial download, e.g. when `dev`-ing the package, rather long. This is not a problem when you just `add` the package.
-
-I am planning to address that in v5.
+As listed in issue [#145](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/issues/145#issue-1064657635) some very old Jupyter notebook files are still present in the history of this repository, which makes an initial download, e.g. when `dev`-ing the package, rather long. This is not a problem when you just `add` the package.
 
 ### Version 4
 
 - Drop the heavy use of @reexport.
-- Enable a future switch to Makie.jl and AlgebraOfGraphics.jl by moving all graphics to StatisticalRethinkingPlots and StatisticalRethinkingMakie (in the future).
+- Independent of the graphical package used: all graphics moved to StatisticalRethinkingPlots.jl.
 - Many more improvements by Max Lapan (@shmuma).
 
 ### Versions 3.2.1 - 3.3.6
 
 - Improvements by Max Lapan.
 - Added trankplot.jl.
-- Add compare() and plot_models() abstractions.
+- Added compare() and plot_models() abstractions.
 
 ### Version 3.2.0
 
-- Option to retieve sampling results as a NamedTuple.
+- Option to retrieve sampling results as a NamedTuple.
 - Added new method to plotbounds() to handle NamedTuples.
 - Added plotlines().
 
-### Versions v3.1.1 - 3.1.8
+### Versions 3.1.1 - 3.1.8
 
 - Updates from CompatHelper.
 - Switch to Github actions (CI, Documenter).
 - Updates from Rik Huijzer (link function).
 - Redo quap() based on StanOptimize.
-- Start Updating notebooks in ch 2-8 using new quap().
+- Start updating notebooks in ch 2-8 using new quap().
 - Redoing and updating the models in the models subdirectory.
 
 ### Version 3.1.0
@@ -110,23 +94,9 @@ Align (stanbased) quap with Turing quap. quap() now returns a NamedTuple that in
 
 StatisticalRethinking.jl v3 is independent of the underlying mcmc package. All scripts previously in StatisticalRethinking.jl v2 holding the snippets have been replaced by Pluto notebooks in the above mentioned mcmc specific `project` repositories.
 
-Initially SR2TuringPluto.jl will lag SR2StanPluto.jl somewhat but later this year both will cover the same chapters.
-
-It is the intention to develop *tests* for StatisticalRethinking.jl v3 that work across the different mcmc implementations. This will limit dependencies to the `test/Project.toml`.
-
 ### Version 2.2.9
 
-Currently the latest release available in the StatisticalRethinking.jl v2 format.
-
-## Installation
-
-To install the package (from the REPL):
-
-```
-] add StatisticalRethinking
-```
-
-but in most cases this package will be a dependency of another package or project, e.g. SR2StanPluto.jl or SR2TuringPluto.jl.
+The latest release available in the StatisticalRethinking.jl v2 format.
 
 ## Documentation
 
@@ -139,22 +109,15 @@ Of course, without the excellent textbook by Richard McElreath, this package wou
 
 ## Questions and issues
 
-Question and contributions are very welcome, as are feature requests and suggestions. Please open an [issue][issues-url] if you encounter any problems or have a question.
+Questions and contributions are very welcome, as are feature requests and suggestions. Please open an [issue][issues-url] if you encounter any problems or have a question.
 
 [docs-dev-img]: https://img.shields.io/badge/docs-dev-blue.svg
-[docs-dev-url]: https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/latest
+[docs-dev-url]: https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev
 
 [docs-stable-img]: https://img.shields.io/badge/docs-stable-blue.svg
 [docs-stable-url]: https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/stable
 
 [CI-build]: https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/workflows/CI/badge.svg?branch=master
-
-[![codecov](https://codecov.io/gh/StatisticalRethinkingJulia/StatisticalRethinking.jl/branch/master/graph/badge.svg?token=TFxRFbKONS)](https://codecov.io/gh/StatisticalRethinkingJulia/StatisticalRethinking.jl)
-
-[![Coverage Status](https://coveralls.io/repos/github/StatisticalRethinkingJulia/StatisticalRethinking.jl/badge.svg?branch=master)](https://coveralls.io/github/StatisticalRethinkingJulia/StatisticalRethinking.jl?branch=master)
-
-[codecov-img]: https://codecov.io/gh/StatisticalRethinkingJulia/StatisticalRethinking.jl/branch/master/graph/badge.svg
-[codecov-url]: https://codecov.io/gh/StatisticalRethinkingJulia/StatisticalRethinking.jl
 
 [issues-url]: https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/issues
 

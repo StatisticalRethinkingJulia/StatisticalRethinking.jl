@@ -21,6 +21,16 @@ From v5, StatisticalRethinking.jl is an overview package: the entry point to the
 
 Max Lapan's [rethinking-2ed-julia](https://github.com/Shmuma/rethinking-2ed-julia) works through the book with Turing.jl in Jupyter notebooks. It is not part of the comparison below.
 
+> **For rethinking-2ed-julia users:** its notebooks use the support functions and datasets of StatisticalRethinking.jl, which v6 will drop. Its `Manifest.toml` holds StatisticalRethinking v4.4.4, but its `Project.toml` has no compat bound, so updating the environment can move it to v5 and later to v6. Two ways to keep the notebooks working:
+>
+> 1. **Stay on v4.4.4.** Add a compat entry to the project's `Project.toml`:
+>    ```toml
+>    [compat]
+>    StatisticalRethinking = "=4.4.4"
+>    ```
+>    or pin it in the Julia REPL with `] pin StatisticalRethinking@4.4.4`.
+> 2. **Switch to a support package.** [StatisticalRethinkingTuringPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPlutoSupport.jl) (registered) has the same datasets and most of the same helpers, next to Turing.jl helpers: replace `using StatisticalRethinking` by `using StatisticalRethinkingTuringPlutoSupport`. It plots with Makie.jl instead of StatisticalRethinkingPlots' Plots.jl, and some functions differ in name or arguments, so each notebook needs checking.
+
 **StatisticalRethinkingCmdStanPluto** is the reference project. Its models are the Stan programs that rethinking's `ulam()` generates, and where the book uses `quap()` it uses CmdStan.jl's quadratic approximation. Its 32 SR2 notebooks were checked box by box against the book's R code (R 4.6, rethinking 2.42, cmdstanr). It also has notebooks on causal inference and further explorations.
 
 **StatisticalRethinkingDHMCPluto** translates every Stan model of the CmdStan notebooks into a plain Julia log density, sampled with DynamicHMC.jl's NUTS. `quap()` becomes `dhmc_quap`. How Stan constructs map to Julia is described in its `docs/Translation.md`.

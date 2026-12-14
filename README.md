@@ -1,5 +1,10 @@
 # StatisticalRethinking v5
 
+[![CI](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/actions/workflows/CI.yml/badge.svg?branch=master)](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/actions/workflows/CI.yml)
+[![Docs stable](https://img.shields.io/badge/docs-stable-blue.svg)](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/stable)
+[![Docs dev](https://img.shields.io/badge/docs-dev-blue.svg)](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev)
+![Lifecycle](https://img.shields.io/badge/lifecycle-stable-green.svg)
+
 ## Purpose
 
 [Statistical Rethinking](https://xcelab.net/rm/statistical-rethinking/) (2nd edition) by Richard McElreath is a hands-on course: the book's R code, written with the "rethinking" package, is meant to be run, changed and run again. The StatisticalRethinkingJulia organization offers three Julia projects that work through the book's code, chapter by chapter, in [Pluto](https://plutojl.org) notebooks. Each project has a support package with the functions and datasets its notebooks use.

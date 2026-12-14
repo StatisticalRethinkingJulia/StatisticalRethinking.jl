@@ -82,7 +82,7 @@ All 32 notebooks of each project ran without an error, with the Stan comparison 
 * **7.1b** the 4th to 6th degree polynomials m7.4 - m7.6 on 7 points (0.17, 0.09, 0.13 DHMC; 0.20, 0.17, 0.62 Turing); m7.4 and m7.5 diverge with Stan too.
 * Just above the line, about a tenth of a posterior sd: m4.7 (0.12 Turing), m11.11 in chapters 11 and 12 (0.11, 0.12 Turing) and m14.2 (0.12, 0.12).
 
-Timings were measured on one Apple Silicon Mac, with Julia 1.13.4, CmdStan 2.40 and all three projects' current versions, on 14 December 2026. The DHMC and Turing columns are elapsed times of 4 chains run one after another, and include Julia's compilation of each model's first run, which dominates for the small models. The Stan column is Stan's own time for its 4 chains, summed, so it compares with the other two; compiling the Stan programs is not included. Chapter 14's social relations model m14.7 (656 parameters) takes most of that chapter's time: 349 s with Turing (ReverseDiff), against 31 s for Stan.
+Timings were measured on one Apple Silicon Mac, with Julia 1.13.4, CmdStan 2.40 and all three projects' current versions, on 14 December 2026. The DHMC and Turing columns are elapsed times of 4 chains run one after another, and include Julia's compilation of each model's first run, which dominates for the small models. The Stan column is Stan's own time for its 4 chains, summed, so it compares with the other two; compiling the Stan programs is not included. Chapter 14's social relations model m14.7 (656 parameters) takes most of that chapter's time: 349 s with Turing (ReverseDiff), against 31 s for Stan. The results of every model, and the scripts that produced them, are in [results/](results/README.md).
 
 ## Open items per chapter
 

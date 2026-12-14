@@ -1,6 +1,6 @@
 # Results of the notebook runs
 
-The per-chapter tables in `README_v5.md` come from these files. Every SR2 notebook of StatisticalRethinkingDHMCPluto (`dhmc/`) and StatisticalRethinkingTuringPluto (`turing/`) was run with the Stan comparison on (`SRP_STAN=true`), on one Apple Silicon Mac with Julia 1.13.4 and CmdStan 2.40, on 14 December 2026.
+The per-chapter tables in the package README (`../README.md`) come from these files. Every SR2 notebook of StatisticalRethinkingDHMCPluto (`dhmc/`) and StatisticalRethinkingTuringPluto (`turing/`) was run with the Stan comparison on (`SRP_STAN=true`), on one Apple Silicon Mac with Julia 1.13.4 and CmdStan 2.40, on 14 December 2026.
 
 Per notebook (named by its number, e.g. `05.1`):
 

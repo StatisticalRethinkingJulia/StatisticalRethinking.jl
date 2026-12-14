@@ -58,7 +58,7 @@ Most of these functions came from StatisticalRethinking.jl v4 and [RegressionAnd
 * To see the models written out in Julia, without a modelling language, use the **DynamicHMC** project.
 * To use a probabilistic programming language in Julia, use the **Turing** project.
 
-All three run on Julia 1.11 or later. The notebooks activate their project's environment (`~/.julia/dev/<project>`), so clone each project next to its support package; each project's README shows how.
+All three run on Julia 1.11 or later. The notebooks activate their project's environment (`~/.julia/dev/<project>`), so clone the project into `~/.julia/dev`; each project's README shows how. The CmdStan and Turing projects install their support package from the registry. The DynamicHMC project uses a clone of its support package next to the project.
 
 ## Results per chapter
 

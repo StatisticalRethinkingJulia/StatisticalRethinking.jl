@@ -4,60 +4,67 @@ on:
   push:
     branches:
       - master
+    tags: ['*']
   pull_request:
+  workflow_dispatch:
 
-env:
-  JULIA_CMDSTAN_HOME: "/home/worker/cmdstan-2.35.0/"
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/pull/') }}
 
 jobs:
   test:
+    name: Julia ${{ matrix.version }} - ${{ matrix.os }} - CmdStan ${{ matrix.cmdstan }}
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.version == 'nightly' }}
+    timeout-minutes: 90
     strategy:
+      fail-fast: false
       matrix:
         version:
+          - '1.11'          # oldest supported
           - '1'
-          #- nightly
         os:
           - ubuntu-latest
-          #- macOS-latest
-          #- windows-latest
-        arch:
-          #- x86
-          - x64
-        exclude:
-          - os: windows-latest
-            arch: x86
-          - os: macOS-latest
-            arch: x86
+        cmdstan:
+          - '2.40.0'
+    env:
+      # The Stan tests run only when CMDSTAN is set.
+      CMDSTAN: ${{ github.workspace }}/.cmdstan/cmdstan-${{ matrix.cmdstan }}
     steps:
-      - run: |
-          OLDWD=`pwd`
-          cd ~
-          pwd
-          wget https://github.com/stan-dev/cmdstan/releases/download/v2.35.0/cmdstan-2.35.0.tar.gz
-          tar -xzpf cmdstan-2.35.0.tar.gz
-          ls -lia .
-          make -C $JULIA_CMDSTAN_HOME build
-          cd $OLDWD
-        env:
-          JULIA_CMDSTAN_HOME: "/home/runner/cmdstan-2.35.0/"
       - uses: actions/checkout@v4
+
+      # CmdStan, as in CmdStan.jl's CI: built from the release tarball once per OS and version, then cached.
+      - name: Restore CmdStan
+        id: cache-cmdstan
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.CMDSTAN }}
+          key: cmdstan-${{ matrix.cmdstan }}-${{ runner.os }}-${{ runner.arch }}-v1
+      - name: Build CmdStan
+        if: steps.cache-cmdstan.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          mkdir -p .cmdstan && cd .cmdstan
+          curl -fsSL "https://github.com/stan-dev/cmdstan/releases/download/v${{ matrix.cmdstan }}/cmdstan-${{ matrix.cmdstan }}.tar.gz" | tar xz
+          cd "cmdstan-${{ matrix.cmdstan }}"
+          if [ "$RUNNER_OS" = "Windows" ]; then MAKE=mingw32-make; else MAKE=make; fi
+          $MAKE -j4 build
+      # Saved right after the build, so a failing test run does not lose it.
+      - name: Save CmdStan
+        if: steps.cache-cmdstan.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.CMDSTAN }}
+          key: ${{ steps.cache-cmdstan.outputs.cache-primary-key }}
+
       - uses: julia-actions/setup-julia@v2
         with:
           version: ${{ matrix.version }}
-          arch: ${{ matrix.arch }}
-      - name: Show environment
-        shell: julia --project=. {0}
-        run: |
-          println(pwd())
-          println(ENV["JULIA_CMDSTAN_HOME"])
-          println(ENV["HOME"])
       - uses: julia-actions/cache@v2
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
-        env:
-          JULIA_CMDSTAN_HOME: "/home/runner/cmdstan-2.35.0/"
+
+      # Coverage from one job only.
       - uses: julia-actions/julia-processcoverage@v1
         if: matrix.version == '1' && matrix.os == 'ubuntu-latest'
       - uses: codecov/codecov-action@v5

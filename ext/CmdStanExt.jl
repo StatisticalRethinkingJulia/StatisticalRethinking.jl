@@ -9,16 +9,20 @@ import StatisticalRethinking: posterior_df, fit_summary, distr, loglik, plot_mod
 using StatisticalRethinking: estimparam
 using StatisticalRethinking.DataFrames: DataFrame, select, select!, Not, Cols
 using StatisticalRethinking.Distributions: Normal, MvNormal
-using CmdStan: CmdStan, StanResult, QuapResult, stan_summary
+using CmdStan: CmdStan, StanResult, QuapResult, stan_summary, stan_variables
 
 """
-    posterior_df(fit::StanResult) -> DataFrame
+    posterior_df(fit::StanResult; nested = false) -> DataFrame
     posterior_df(q::QuapResult) -> DataFrame
 
 The draws as a `DataFrame` with one column per program variable element
 (`"mu"`, `"b.1"`, …), chains stacked: `DataFrame(fit)` without the `chain`,
 `draw` and `__` columns. This is what v10's `read_samples(m, :dataframe)`
 returned.
+
+With `nested = true` there is one column per program variable instead, and a
+container variable's value in each row is its array for that draw (v10's
+`read_samples(m, :nesteddataframe)`).
 
 For a `QuapResult` these are the draws of the quadratic approximation
 (CmdStan's Laplace draws at the mode); v10's `sample(qm)`.
@@ -30,7 +34,12 @@ post = posterior_df(fit)
 model_summary(post, [:a, :b, :sigma])
 ```
 """
-function posterior_df(fit::StanResult)
+function posterior_df(fit::StanResult; nested::Bool = false)
+    if nested
+        vars = stan_variables(fit)
+        return DataFrame([name => (ndims(v) == 1 ? v : collect.(eachslice(v; dims = 1)))
+            for (name, v) in pairs(vars)])
+    end
     df = DataFrame(fit)
     select!(df, Not(Cols(:chain, :draw, r"__$")))
 end

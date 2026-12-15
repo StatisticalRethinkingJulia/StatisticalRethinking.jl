@@ -18,6 +18,13 @@
         @test nrow(post) == 4000
         @test mean(post.mu) ≈ 3 atol = 0.5
 
+        nested = posterior_df(fit; nested = true)
+        @test names(nested) == ["mu", "sigma", "b"]
+        @test nrow(nested) == 4000
+        @test nested.b[1] isa Vector && length(nested.b[1]) == 2
+        @test nested.mu == post.mu
+        @test [b[2] for b in nested.b] == post[:, "b.2"]
+
         fs = fit_summary(fit, [:mu, :b, :nothere])
         @test fs.name == ["mu", "b[1]", "b[2]"]
         @test nrow(fit_summary(fit)) > 4

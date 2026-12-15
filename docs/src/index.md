@@ -2,77 +2,79 @@
 CurrentModule = StatisticalRethinking
 ```
 
-## sr\_path
+# Functions
+
+## Data
+
 ```@docs
-sr_path(parts...)
+sr_datadir
 ```
 
-## sr\_datadir
+## Posteriors and summaries
+
+These generic functions get their methods from the CmdStan extension
+(`using CmdStan`) and from the DynamicHMC and Turing support packages.
+
 ```@docs
-sr_datadir(parts...)
+posterior_df
+fit_summary
+distr
+pointwise_loglik
 ```
 
-## link
 ```@docs
-link
+model_summary
+summary_value
+estimparam
+compare_posteriors
 ```
 
-## lppd
-```@docs
-lppd
-```
+## Intervals, link and simulate
 
-## rescale
-```@docs
-rescale(x::Vector{Float64}, xbar::Float64, xstd::Float64)
-```
-
-## sample
-```@docs
-sample(df::DataFrame, n; replace=true, ordered=false)
-```
-
-## hpdi
-```@docs
-hpdi(x::Vector{T}; alpha::Real=0.05) where {T<:Real}
-```
-
-## meanlowerupper
-```@docs
-meanlowerupper(data, PI = (0.055, 0.945))
-```
-
-## compare
-```@docs
-compare(m::Vector{Matrix{Float64}}, ::Val{:waic})
-```
-
-## create\_observation\_matrix
-```@docs
-create_observation_matrix(x::Vector, k::Int)
-```
-
-## r2\_is\_bad
-```@docs
-r2_is_bad(model::NamedTuple, df::DataFrame)
-```
-
-## PI
 ```@docs
 PI
+hpdi
+meanlowerupper
+link
+simulate
+logprob
+scale_df_cols!
 ```
 
-## var2
+## Model comparison
+
 ```@docs
-var2(x)
+loglik
+compare_models
+lppd
+psisloo
+waic
+pk_qualify
+var2
 ```
 
-## sim\_happiness
+## Chapter helpers
+
 ```@docs
 sim_happiness
+sim_train_test
+create_observation_matrix
+sample
 ```
 
-## simulate
+## Stan-style log probability functions
+
 ```@docs
-simulate
+binomial_logit_lpmf
+poisson_log_lpmf
+categorical_logit_lpmf
+neg_binomial_2_log_lpmf
+ordered_logistic_lpmf
+```
+
+## Notebooks
+
+```@docs
+notebook_layout
+default_figure_resolution
 ```

@@ -1,6 +1,7 @@
 # Plan: StatisticalRethinking.jl v6.0.0 and the three support packages
 
-Status: draft, 15 December 2026. Nothing in this plan has been carried out yet.
+Status: 15 December 2026. Decisions D1–D5 taken as recommended (section 5).
+Step 1 (StatisticalRethinking.jl v6, branch `v6`) is done; the other steps are open.
 
 ## Goal
 
@@ -350,23 +351,17 @@ Each step leaves all three notebook projects running.
    * `docs/` (Documenter) documents the v6 API.
    * The note for rethinking-2ed-julia users (pin `=4.4.4`) stays.
 
-## 5. Open decisions
+## 5. Decisions (taken 15 December 2026)
 
-* **D1.** Move the `*_lpmf` functions and `compare_posteriors` into
-  StatisticalRethinking.jl v6 although CmdStan does not use them (recommended),
-  or keep a copy in both the DHMC and Turing packages?
-* **D2.** Keep StatisticalRethinkingCmdStanPlutoSupport as a thin package that
-  re-exports StatisticalRethinking.jl and CmdStan (recommended), or retire it
-  and let the CmdStan notebooks run `using StatisticalRethinking, CmdStan`?
-* **D3.** The 11 datasets that differ in format: use the support-package
-  versions as the reference (recommended, since the results were produced with
-  them), or keep StatisticalRethinking.jl's `NA` versions and add
-  `missingstring = "NA"` to the notebooks?
-* **D4.** Functions that no notebook calls:
-  * the exported names `lin`, `create_pcalg_cmi_dag`, `quap_summary`;
-  * `create_ges_dag`, which only one CmdStan notebook calls.
-
-  Drop them, or keep them with the other DAG and summary functions?
-* **D5.** The Turing support package's registration (General#180497) is due to
-  merge on 17 December. Register its v0.1.0 first and start this refactor
-  afterwards (recommended), so v0.1.0 matches the v5 results?
+* **D1.** The `*_lpmf` functions and `compare_posteriors` move into
+  StatisticalRethinking.jl v6. `compare_posteriors` now requires `labels`.
+* **D2.** StatisticalRethinkingCmdStanPlutoSupport stays, as a thin wrapper
+  that re-exports StatisticalRethinking.jl and CmdStan.
+* **D3.** The support-package versions of the datasets are the reference.
+* **D4.** Functions that nothing uses are removed: `lin`,
+  `create_pcalg_cmi_dag` and `scale!` (from StatisticalRethinking.jl), and
+  `quap_summary` (in the DHMC and Turing steps). The three `04.5` notebooks
+  only import `scale!`, so that import line goes in step 4. `create_ges_dag`
+  is used and stays with the other DAG functions.
+* **D5.** The DHMC and Turing support packages change only after the Turing
+  registration (General#180497) has merged.

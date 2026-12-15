@@ -1,7 +1,7 @@
 using StatisticalRethinking, Documenter
 
-DOC_ROOT = sr_path("..", "docs")
-DocDir =  sr_path("..", "docs", "src")
+DOC_ROOT = @__DIR__
+DocDir = joinpath(@__DIR__, "src")
 
 page_list = Array{Pair{String, Any}, 1}();
 append!(page_list, [Pair("StatisticalRethinkingJulia", "srgithub.md")])

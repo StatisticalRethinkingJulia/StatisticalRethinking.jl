@@ -1,23 +1,13 @@
-using StanSample, NamedTupleTools
 using StatisticalRethinking
+using CmdStan     # loads the CmdStanExt extension; running Stan needs ENV["CMDSTAN"]
 using Test
 
-tests = ["srtools", "link", "simulate", "lppd", "precis"]
-stan_tests = ["wd-loo-compare",]
-
-stan_exists()::Bool = ("JULIA_CMDSTAN_HOME" in keys(ENV) || "CMDSTAN" in keys(ENV))
-
-
-for t ∈ tests
-    @testset "$t" begin
-        include("test_$t.jl")
-    end
-end
-
-if stan_exists()
-    for t ∈ stan_tests
-        @testset "$t" begin
-            #include("test_$t.jl")
-        end
-    end
+@testset "StatisticalRethinking" begin
+    include(joinpath(@__DIR__, "test_general.jl"))
+    include(joinpath(@__DIR__, "test_rethinking.jl"))
+    include(joinpath(@__DIR__, "test_shared.jl"))
+    include(joinpath(@__DIR__, "test_makie.jl"))
+    include(joinpath(@__DIR__, "test_PC_and_FCI.jl"))
+    include(joinpath(@__DIR__, "test_dag.jl"))
+    include(joinpath(@__DIR__, "test_cmdstan.jl"))
 end

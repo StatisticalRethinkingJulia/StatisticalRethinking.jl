@@ -1,96 +1,106 @@
+"""
+    StatisticalRethinking
+
+The datasets and the functions shared by the three Statistical Rethinking
+(2nd edition) notebook projects: StatisticalRethinkingCmdStanPluto,
+StatisticalRethinkingDHMCPluto and StatisticalRethinkingTuringPluto.
+
+Each project loads its support package (StatisticalRethinkingCmdStanPlutoSupport,
+StatisticalRethinkingDHMCPlutoSupport or StatisticalRethinkingTuringPlutoSupport),
+which re-exports this package and adds the code for its sampler.
+
+Plotting, causal-graph and CmdStan.jl functions live in package extensions and
+become available once Makie/CairoMakie, CausalInference and MetaGraphs,
+GraphViz or CmdStan is loaded.
+"""
 module StatisticalRethinking
 
 using Reexport
-using Requires
 
 @reexport using CSV, DataFrames, Distributions
-@reexport using StatsBase, StatsFuns, Statistics
+@reexport using StatsBase, Statistics, Random, LinearAlgebra
+@reexport using NamedArrays, KernelDensity, LaTeXStrings, Graphs
 
-using LinearAlgebra, Random
-using NamedArrays
-using NamedTupleTools
-using PrettyTables
-using Unicode
-using StructuralCausalModels
-#using ParetoSmooth
-using ParetoSmoothedImportanceSampling
-using MonteCarloMeasurements
-using KernelDensity
-using Optim
-using MCMCChains
-using Dates
-
-import StatsBase: sample
-import DataFrames: DataFrame
-import MonteCarloMeasurements: Particles
-#import ParetoSmooth: psis_loo, loo_compare
-
-using DocStringExtensions: SIGNATURES, FIELDS, TYPEDEF
-
-function __init__()
-  @require Turing="fce5fe82-541a-59a6-adf8-730c64b5f9a0" include("require/turing/turing.jl")
-  @require StanSample="c1514b29-d3a0-5178-b312-660c88baa699" include("require/stan/stan.jl")
-  @require LogDensityProblems="6fdf6af0-433a-55f7-b3ed-c6c6e0b8df7c" include("require/dhmc/dhmc.jl")
-  #@require MCMCChains="c7f686f2-ff18-58e9-bc7b-31028e88f75d" include("require/mcmcchains/mcmcchains.jl")
-end
-
-const src_path = @__DIR__
-const SR = StatisticalRethinking
+using PSIS: PSIS
+using StatsFuns: logistic, logsumexp, log1pexp, softmax, logaddexp, log1mexp
+using SpecialFunctions: loggamma, logabsbinomial
+using CategoricalArrays: CategoricalArrays
+using DocStringExtensions: SIGNATURES
 
 """
-
-# sr_path
-
-Relative path using the StatisticalRethinking src/ directory.
-
-### Example to get access to the data subdirectory
-```julia
-sr_path("..", "data")
-```
-
-Note that in the projects, e.g. SR2StanPluto.jl and SR2TuringPluto.jl, the
-DrWatson approach is a better choics, i.e: `sr_datadir(filename)`
+Default figure size used by the plotting functions and the notebooks.
+"""
+default_figure_resolution = (1100, 600)
 
 """
-sr_path(parts...) = normpath(joinpath(src_path, parts...))
+    sr_datadir(parts...)
 
-# DrWatson extension
-"""
+Path to a dataset shipped with StatisticalRethinking.
 
-# sr_datadir
-
-Relative path using the StatisticalRethinking src/ directory.
-
-### Example to access `Howell1.csv` in StatisticalRethinking:
+### Example
 ```julia
 df = CSV.read(sr_datadir("Howell1.csv"), DataFrame)
 ```
 """
-sr_datadir(parts...) = sr_path("..", "data", parts...)
+sr_datadir(parts...) = normpath(joinpath(@__DIR__, "..", "data", parts...))
 
-include("scale.jl")                    # Rename to standardize of zscore?
-include("rescale.jl")
-include("link.jl")
-include("hpdi.jl")
-include("sample_dataframe.jl")
-include("precis.jl")
-include("simulate.jl")
-include("srtools.jl")
-include("sim_happiness.jl")
-include("pluto_helpers.jl")
-include("sim_train_test.jl")
-include("lppd.jl")
-include("logprob.jl")
-include("compare_models.jl")
-include("hmc.jl")
-include("pk_qualify.jl")
-include("quap.jl")
-include("dataframe.jl")
-#include("particles_mcmcchains.jl")
+# Generic functions the support packages and the CmdStan extension add methods to
+include("interface.jl")
+
+# General helpers
+include("general/hpdi.jl")
+include("general/PI.jl")
+include("general/link.jl")
+include("general/estimparam.jl")
+include("general/meanlowerupper.jl")
+include("general/simulate.jl")
+include("general/logprob.jl")
+include("general/model_summary.jl")
+include("general/summary_value.jl")
+include("general/scale.jl")
+include("general/compare_posteriors.jl")
+
+# Chapter 6, 7 and later helpers
+include("rethinking/sim_happiness.jl")
+include("rethinking/create_observation_matrix.jl")
+include("rethinking/sim_train_test.jl")
+include("rethinking/lppd.jl")
+include("rethinking/psis.jl")
+include("rethinking/sample_dataframe.jl")
+include("rethinking/compare_models.jl")
+include("rethinking/lpmf.jl")
+
+include("notebook/layout.jl")
+
+# Internal utilities for the plotting extension
+include("utilities/bin_vector.jl")
+include("utilities/rank_vector.jl")
+
+# Function stubs and types filled in by the package extensions
+include("plotting/stubs.jl")
+include("causal/dag_types.jl")
+include("causal/dag.jl")
+include("causal/stubs.jl")
+
+function __init__()
+    Base.Experimental.register_error_hint(cmdstan_error_hint, MethodError)
+end
 
 export
-  sr_path,
-  sr_datadir,
-  SR
+    default_figure_resolution,
+    sr_datadir,
+    logistic,
+    logsumexp,
+    log1pexp,
+    softmax,
+    logaddexp,
+    log1mexp,
+    summary_value,
+    notebook_layout,
+    binomial_logit_lpmf,
+    poisson_log_lpmf,
+    categorical_logit_lpmf,
+    neg_binomial_2_log_lpmf,
+    ordered_logistic_lpmf
 
 end # module

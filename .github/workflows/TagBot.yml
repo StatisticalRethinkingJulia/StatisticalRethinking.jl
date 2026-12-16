@@ -19,6 +19,6 @@ jobs:
       - uses: JuliaRegistries/TagBot@v1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          # No `ssh:` key: the DOCUMENTER_KEY deploy key no longer exists on the repo,
-          # so pushing over SSH failed. GITHUB_TOKEN can push tags, except on commits
-          # that change files under .github/workflows (tag those by hand).
+          # Tags pushed over SSH (deploy key DOCUMENTER_KEY) start the docs job in CI,
+          # which a tag pushed with GITHUB_TOKEN would not.
+          ssh: ${{ secrets.DOCUMENTER_KEY }}

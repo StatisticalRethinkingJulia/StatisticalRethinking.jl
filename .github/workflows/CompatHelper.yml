@@ -41,7 +41,5 @@ jobs:
         shell: julia --color=yes {0}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # PRs opened with GITHUB_TOKEN do not trigger CI. To get CI on CompatHelper
-          # PRs, add an SSH deploy key (write access) and its private key as the
-          # COMPATHELPER_PRIV secret, then uncomment:
-          # COMPATHELPER_PRIV: ${{ secrets.COMPATHELPER_PRIV }}
+          # Pushing over SSH with the DOCUMENTER_KEY deploy key makes CI run on its PRs.
+          COMPATHELPER_PRIV: ${{ secrets.DOCUMENTER_KEY }}

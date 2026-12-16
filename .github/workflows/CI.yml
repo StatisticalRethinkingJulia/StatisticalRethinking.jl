@@ -36,7 +36,7 @@ jobs:
       # CmdStan, as in CmdStan.jl's CI: built from the release tarball once per OS and version, then cached.
       - name: Restore CmdStan
         id: cache-cmdstan
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ env.CMDSTAN }}
           key: cmdstan-${{ matrix.cmdstan }}-${{ runner.os }}-${{ runner.arch }}-v1
@@ -52,7 +52,7 @@ jobs:
       # Saved right after the build, so a failing test run does not lose it.
       - name: Save CmdStan
         if: steps.cache-cmdstan.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ env.CMDSTAN }}
           key: ${{ steps.cache-cmdstan.outputs.cache-primary-key }}

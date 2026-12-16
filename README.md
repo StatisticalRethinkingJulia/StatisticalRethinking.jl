@@ -1,6 +1,7 @@
 # StatisticalRethinking v6
 
 [![CI](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/actions/workflows/CI.yml/badge.svg?branch=master)](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/actions/workflows/CI.yml)
+[![Coverage](https://codecov.io/gh/StatisticalRethinkingJulia/StatisticalRethinking.jl/branch/master/graph/badge.svg)](https://codecov.io/gh/StatisticalRethinkingJulia/StatisticalRethinking.jl)
 [![Docs stable](https://img.shields.io/badge/docs-stable-blue.svg)](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/stable)
 [![Docs dev](https://img.shields.io/badge/docs-dev-blue.svg)](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev)
 ![Lifecycle](https://img.shields.io/badge/lifecycle-stable-green.svg)

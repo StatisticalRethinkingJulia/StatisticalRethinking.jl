@@ -87,7 +87,7 @@ The CmdStan project also needs a [CmdStan](https://mc-stan.org/docs/cmdstan-guid
 
 ## Using StatisticalRethinking.jl on its own
 
-The datasets and shared functions can be used without the notebooks:
+The datasets and shared functions can be used without the notebooks, e.g. for updating the functions:
 
 ```julia
 ] add StatisticalRethinking

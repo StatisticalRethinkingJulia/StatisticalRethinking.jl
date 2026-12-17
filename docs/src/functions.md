@@ -4,6 +4,10 @@ CurrentModule = StatisticalRethinking
 
 # Functions
 
+```@docs
+StatisticalRethinking
+```
+
 ## Data
 
 ```@docs
@@ -59,7 +63,63 @@ var2
 sim_happiness
 sim_train_test
 create_observation_matrix
-sample
+sample(::DataFrame, ::Any)
+```
+
+## Causal inference
+
+`DAG` and the DAG types are part of StatisticalRethinking.jl. The functions
+that analyse or estimate a DAG are implemented in the CausalInference extension
+(`using CausalInference, MetaGraphs`); `gvplot` and `create_png_image` in the
+GraphViz extension (`using GraphViz, CairoMakie`).
+
+```@docs
+DAG
+AbstractDAG
+PCDAG
+FCIDAG
+GESDAG
+ConditionalIndependence
+InstrumentalVariable
+create_tuple_list
+adjustment_sets
+implied_independencies
+equivalent_dags
+instrumental_variables
+all_paths
+skeleton_graph
+create_pcalg_gauss_dag
+create_fci_dag
+create_ges_dag
+to_gv
+get_mark
+is_in
+Path
+gvplot
+create_png_image
+```
+
+The CausalInference extension also adds methods for the DAG types to these
+CausalInference.jl functions:
+
+```@docs
+Main.CausalInference.dsep(::AbstractDAG, ::Symbol, ::Symbol, ::Vector{Symbol})
+Main.CausalInference.backdoor_criterion(::AbstractDAG, ::Symbol, ::Symbol, ::Vector{Symbol})
+Main.CausalInference.list_backdoor_adjustment(::AbstractDAG, ::Symbol, ::Symbol)
+```
+
+## Plotting
+
+Implemented in the Makie extension (`using CairoMakie`); `plot_model_coef` for
+Stan fits in the CmdStan extension.
+
+```@docs
+trankplot
+plot_chains
+pairplot
+plot_model_coef
+getellipsepoints
+_getellipsepoints
 ```
 
 ## Stan-style log probability functions

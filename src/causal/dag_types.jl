@@ -13,8 +13,24 @@ function create_tuple_list(d_str::AbstractString, vars::Vector{Symbol})
     [(index(a), index(b)) for (a, b) in parse_dag(d_str).edges]
 end
 
+"""
+    AbstractDAG
+
+Supertype of the DAG types: [`DAG`](@ref) (a DAG without data) and
+[`PCDAG`](@ref), [`FCIDAG`](@ref) and [`GESDAG`](@ref) (an assumed DAG next to
+the graph a causal discovery algorithm estimates from data). The causal
+functions, such as [`adjustment_sets`](@ref) and [`all_paths`](@ref), accept
+any of them.
+"""
 abstract type AbstractDAG end
 
+"""
+    Path(f, l, path, visited, next_node)
+
+A partial path from node `f` to node `l`, used by [`all_paths`](@ref) while it
+searches the graph: the nodes on the path so far, the nodes visited and the
+node to visit next. Not meant to be used directly.
+"""
 mutable struct Path
   f::Int
   l::Int
@@ -111,6 +127,15 @@ mutable struct FCIDAG <: AbstractDAG
     est_func::Function
 end
 
+"""
+Directed acyclic graph struct to hold GES algorithm output, as returned by
+[`create_ges_dag`](@ref).
+
+Fields: `name`; the assumed DAG `g`, `g_tuple_list`, `g_dot_str` and `vars`;
+the estimated graph `est_g` and `est_g_dot_str`; the data `df`; the GES
+`method`, `penalty`, `score` and `elapsed` time; and the covariance matrix
+`covm` (a `NamedArray`).
+"""
 mutable struct GESDAG <: AbstractDAG
     name::AbstractString
     

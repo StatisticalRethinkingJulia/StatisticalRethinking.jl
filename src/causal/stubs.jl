@@ -1,6 +1,30 @@
 # Implemented in the CausalInference extension (needs CausalInference and MetaGraphs)
+"""
+    create_pcalg_gauss_dag(name, df, g_dot_str; p = 0.25)
+
+Estimate a DAG from the data `df` with the PC algorithm, next to the assumed
+DAG `g_dot_str`; returns a [`PCDAG`](@ref).
+
+Implemented in the CausalInference extension.
+"""
 function create_pcalg_gauss_dag end
+"""
+    create_fci_dag(name, df, g_dot_str; ...)
+
+Estimate a graph from the data `df` with the FCI algorithm, next to the assumed
+DAG `g_dot_str`; returns an [`FCIDAG`](@ref).
+
+Implemented in the CausalInference extension.
+"""
 function create_fci_dag end
+"""
+    create_ges_dag(name, df, g_dot_str; method = :gaussian_bic, penalty = 1.0, ...)
+
+Estimate a DAG from the data `df` with the GES algorithm, next to the assumed
+DAG `g_dot_str`; returns a [`GESDAG`](@ref).
+
+Implemented in the CausalInference extension.
+"""
 function create_ges_dag end
 """
 # skeleton_graph
@@ -13,6 +37,14 @@ $(SIGNATURES)
 Implemented in the CausalInference extension.
 """
 function skeleton_graph end
+"""
+    all_paths(d, f, l)
+
+All paths between the nodes `f` and `l` of the DAG `d`, ignoring the direction
+of the edges, as vectors of variable names.
+
+Implemented in the CausalInference extension.
+"""
 function all_paths end
 """
 # to_gv
@@ -29,7 +61,24 @@ gives the node names, in column order. Edge marks become arrowheads
 Implemented in the CausalInference extension.
 """
 function to_gv end
+"""
+    is_in(v, f, l)
+
+`true` when `l` is in `v[f]`, e.g. when `l` is a neighbour of node `f` in an
+adjacency list `v`. A helper of the causal functions.
+
+Implemented in the CausalInference extension.
+"""
 function is_in end
+"""
+    get_mark(g, f, l)
+
+The edge mark (`:arrow`, `:circle` or `:tail`) of the edge from `f` to `l` in
+the `MetaDiGraph` `g` returned by `CausalInference.fcialg`, or `nothing`. Used
+by [`to_gv`](@ref).
+
+Implemented in the CausalInference extension.
+"""
 function get_mark end
 
 """
@@ -93,6 +142,17 @@ side by side.
 Implemented in the GraphViz extension.
 """
 function create_png_image end
+"""
+    gvplot(dot_str)
+    gvplot(d::DAG)
+    gvplot(d::PCDAG; ...)
+
+Draw a DAG with GraphViz: a `dot` string or a [`DAG`](@ref) as one graph, and
+a [`PCDAG`](@ref), [`FCIDAG`](@ref) or [`GESDAG`](@ref) as the assumed and the
+estimated graph side by side.
+
+Implemented in the GraphViz extension (needs GraphViz and CairoMakie).
+"""
 function gvplot end
 
 export

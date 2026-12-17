@@ -1,5 +1,9 @@
 using StatisticalRethinking, Documenter
 
+# Load the packages that activate StatisticalRethinking.jl's extensions, so the
+# docstrings of the extension methods are included as well.
+using CmdStan, CausalInference, MetaGraphs, GraphViz, CairoMakie
+
 DOC_ROOT = @__DIR__
 DocDir = joinpath(@__DIR__, "src")
 
@@ -14,7 +18,9 @@ append!(page_list, [Pair("Functions", "functions.md")])
 makedocs(
     format = Documenter.HTML(prettyurls = haskey(ENV, "GITHUB_ACTIONS")),
     root = DOC_ROOT,
-    modules = Module[],
+    modules = [StatisticalRethinking; [Base.get_extension(StatisticalRethinking, e)
+        for e in (:CmdStanExt, :CausalInferenceExt, :GraphVizExt, :MakieExt)]],
+    checkdocs = :exports,
     sitename = "StatisticalRethinking.jl",
     authors = "Rob Goedman and contributors.",
     pages = page_list,

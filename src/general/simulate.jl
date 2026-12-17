@@ -114,8 +114,8 @@ julia> simulate(d, (r,x) -> Normal(r.mu+x, r.sigma), [0, 10])
 
 julia> simulate(d, (r,x) -> Normal(r.mu+x, r.sigma), [0, 10], return_dist=true)
 2-element Vector{Vector{Normal{Float64}}}:
- [Normal{Float64}(μ=1.0, σ=0.0), Normal{Float64}(μ=2.0, σ=0.0)]
- [Normal{Float64}(μ=11.0, σ=0.0), Normal{Float64}(μ=12.0, σ=0.0)]
+ [Normal(1.0, 0.0), Normal(2.0, 0.0)]
+ [Normal(11.0, 0.0), Normal(12.0, 0.0)]
 
 ```
 """

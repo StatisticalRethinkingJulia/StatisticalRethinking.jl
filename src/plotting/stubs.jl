@@ -148,6 +148,14 @@ Extended by the Makie extension.
 """
 function getellipsepoints() end
 
+"""
+    _getellipsepoints(cx, cy, rx, ry, θ)
+
+The points of an ellipse with center `(cx, cy)`, radii `rx` and `ry`, rotated
+by `θ`, as `(x, y)`. Used by [`getellipsepoints`](@ref).
+
+Extended by the Makie extension.
+"""
 function _getellipsepoints() end
 
 

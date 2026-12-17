@@ -23,14 +23,14 @@ Arguments:
 ```jldoctest
 julia> using StatisticalRethinking
 
-julia> sim_happiness(n_years=4, n_births=10)
-40×3 DataFrame
+julia> first(sim_happiness(n_years=4, n_births=10), 3)
+3×3 DataFrame
  Row │ age    happiness  married
      │ Int64  Float64    Int64
 ─────┼───────────────────────────
-   1 │     4  -2.0             0
-   2 │     4  -1.55556         0
-   3 │     4  -1.11111         0
+   1 │     4   -2.0            0
+   2 │     4   -1.55556        0
+   3 │     4   -1.11111        0
 ```
 
 """

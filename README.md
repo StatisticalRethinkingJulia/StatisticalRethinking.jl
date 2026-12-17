@@ -34,15 +34,39 @@ The [documentation](https://statisticalrethinkingjulia.github.io/StatisticalReth
 * [Open items per chapter](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/open_items/): where the CmdStan notebooks still differ from the book;
 * [Functions](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/functions/): the reference of StatisticalRethinking.jl's functions.
 
-## Installation
+## Running the notebooks
 
-To work through the book, install one of the three projects as its README shows; its support package brings in StatisticalRethinking.jl. All three run on Julia 1.11 or later.
+Each project is a Julia environment with chapter-by-chapter Pluto notebooks. Installing a project pulls in both StatisticalRethinking.jl and the support package for its sampler, from the registry; you do not add them yourself. The projects run on Julia 1.11 or later. The example uses the CmdStan project; for the others, replace `CmdStan` by `DHMC` or `Turing`.
 
-To use the datasets and shared functions on their own:
+1. Clone the project into `~/.julia/dev` (the notebooks activate the environment at that path) and install its dependencies:
+
+   ```
+   $ cd ~/.julia/dev
+   $ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl.git StatisticalRethinkingCmdStanPluto
+   $ cd StatisticalRethinkingCmdStanPluto
+   $ julia --project=. -e 'using Pkg; Pkg.instantiate()'
+   ```
+
+2. Start Pluto from an environment that includes it, e.g. Julia's default environment (add it once with `julia -e 'using Pkg; Pkg.add("Pluto")'`):
+
+   ```
+   $ cd notebooks
+   $ julia -e 'using Pluto; Pluto.run()'
+   ```
+
+3. Pluto opens in your browser. Type `./` in the `open a file` box and pick a notebook collection and a notebook.
+
+The CmdStan project also needs a [CmdStan](https://mc-stan.org/docs/cmdstan-guide/installation.html) installation, with the environment variable `CMDSTAN` set to its folder. Each project's README has more details.
+
+## Using StatisticalRethinking.jl on its own
+
+The datasets and shared functions can be used without the notebooks:
 
 ```julia
 ] add StatisticalRethinking
 ```
+
+To use them with a sampler, add that sampler's support package instead; it re-exports StatisticalRethinking.jl.
 
 ## Acknowledgements
 

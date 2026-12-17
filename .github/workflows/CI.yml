@@ -73,6 +73,7 @@ jobs:
           files: lcov.info
           disable_search: true   # upload only lcov.info, not other coverage files (e.g. in .cmdstan)
           token: ${{ secrets.CODECOV_TOKEN }}
+          slug: ${{ github.repository }}   # needed with the organization's global upload token
           fail_ci_if_error: false
       - uses: coverallsapp/github-action@v2
         if: matrix.version == '1' && matrix.os == 'ubuntu-latest'

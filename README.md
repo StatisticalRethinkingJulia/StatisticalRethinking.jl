@@ -34,6 +34,8 @@ The [documentation](https://statisticalrethinkingjulia.github.io/StatisticalReth
 * [Open items per chapter](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/open_items/): where the CmdStan notebooks still differ from the book;
 * [Functions](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/functions/): the reference of StatisticalRethinking.jl's functions.
 
+Each support package has its own documentation, with its contents, an example and the reference of its functions: [CmdStan](https://statisticalrethinkingjulia.github.io/StatisticalRethinkingCmdStanPlutoSupport.jl/dev/), [DynamicHMC](https://statisticalrethinkingjulia.github.io/StatisticalRethinkingDHMCPlutoSupport.jl/dev/) and [Turing](https://statisticalrethinkingjulia.github.io/StatisticalRethinkingTuringPlutoSupport.jl/dev/).
+
 ## Running the notebooks
 
 Each project is a Julia environment with chapter-by-chapter Pluto notebooks. Installing a project pulls in both StatisticalRethinking.jl and the support package for its sampler, from the registry; you do not add them yourself. The projects run on Julia 1.11 or later. The example uses the CmdStan project; for the others, replace `CmdStan` by `DHMC` or `Turing`.

@@ -94,3 +94,7 @@ The datasets and shared functions can be used without the notebooks, e.g. for up
 ```
 
 To use them with a sampler, add that sampler's support package instead; it re-exports StatisticalRethinking.jl.
+
+## License
+
+The code in this package is released under the [MIT License](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/blob/master/LICENSE.md). The data files in `data/` come from the `rethinking` R package and remain under the terms of their original sources.

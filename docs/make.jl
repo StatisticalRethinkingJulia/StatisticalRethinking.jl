@@ -5,6 +5,8 @@ DocDir = joinpath(@__DIR__, "src")
 
 page_list = Array{Pair{String, Any}, 1}();
 append!(page_list, [Pair("StatisticalRethinkingJulia", "srgithub.md")])
+append!(page_list, [Pair("Results per chapter", "results.md")])
+append!(page_list, [Pair("Open items per chapter", "open_items.md")])
 append!(page_list, [Pair("Acknowledgements", "acknowledgements.md")]);
 append!(page_list, [Pair("References", "references.md")])
 append!(page_list, [Pair("Functions", "index.md")])

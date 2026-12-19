@@ -1,0 +1,316 @@
+# Guidelines for a book suite
+
+A *book suite* is the set of Julia packages and Pluto notebook projects that work through one book. There are three: Statistical Rethinking (SR), Regression and Other Stories (ROS) and Bayesian Workflow (BW).
+
+These guidelines describe how a suite is put together, so that the three look and work the same. SR is the reference: where a guideline leaves something open, do what the SR repositories do. [Templates](#Templates) lists the files to copy.
+
+## The parts of a suite
+
+A suite has seven repositories in one GitHub organization:
+
+| Part | Number | SR example | Registered |
+|:--|:-:|:--|:-:|
+| Base package | 1 | StatisticalRethinking.jl | yes |
+| Support package | 3, one per sampler | StatisticalRethinking**X**PlutoSupport.jl | yes |
+| Notebook project | 3, one per sampler | StatisticalRethinking**X**Pluto.jl | no |
+
+**X** is the sampler: `CmdStan`, `DHMC` (DynamicHMC.jl) or `Turing`.
+
+Each layer depends only on the one before it:
+
+```
+base package  →  support package X  →  notebook project X
+```
+
+Below, `ORG` is the organization, `BASE` the base package, `SUPPORT` a support package, `NB` a notebook project and `PKG` any package.
+
+### What goes where
+
+**Base package.** Everything the three notebook projects share:
+
+* the book's datasets, in `data/`, and one function that returns their path (`sr_datadir`);
+* the functions used by all three projects: summaries, intervals, model comparison, plotting;
+* the documentation of the suite as a whole.
+
+Code that needs a heavy package (Makie, CausalInference, CmdStan, …) is a package extension in `ext/`, with a documented stub in `src/`.
+
+**Support package.** Re-exports the base package and adds only the code for its own sampler. It may add methods to functions the base package declares, such as `posterior_df(::DHMCResult)`. It holds no data files and no copies of shared code.
+
+**Notebook project.** The notebooks, their environment and the test script. A function that more than one notebook needs belongs in a package.
+
+Two rules keep the layers clean:
+
+* Every function in a package is used by its notebooks, or helps to run or check them (such as `cmdstan_info`). Remove what nothing uses.
+* Code that all three support packages need moves to the base package.
+
+### Registration
+
+The packages are registered in Julia's General registry, the notebook projects are not. A notebook project uses the registered versions of its packages. `[sources]` entries that point to a local folder are only for the time before the first registration.
+
+## Notebooks
+
+* **Location:** `notebooks/<book>/`, with the chapter or section number first in the file name (`08-Conditional manatees.jl`, `09.4-Easy HMC.jl`). Other collections get their own folder next to it.
+* **Environment:** each notebook starts with `Pkg.activate(expanduser("~/.julia/dev/NB"))`, so all notebooks share the project's environment.
+* **Loading:** one `using` line for the support package, which brings in the base package, plus `using CairoMakie` for the plots.
+* **Same notebooks in each project:** the CmdStan project is the reference, checked against the book's own code. The DHMC and Turing projects translate its models, under the same file names.
+* **Records:** open differences from the book go in `docs/Todo.md`. How Stan constructs map to the sampler goes in `docs/Translation.md` (DHMC and Turing).
+
+### Stan in the DHMC and Turing projects
+
+These projects must run without Stan. The Stan version of each model is shown in the notebook, but only runs on request:
+
+* CmdStan.jl is not a dependency of the project. In the support package it is a weak dependency, for `compare_with_stan`.
+* The comparison cells are switched on by one cell, which reads an environment variable:
+  ```julia
+  compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+  ```
+* To run them, users add CmdStan.jl to their default environment.
+
+A translation counts as done when its posterior means lie within about 0.1 posterior standard deviation of Stan's. The exceptions are explained on the results page.
+
+## Testing
+
+### Packages
+
+Each package has tests of its own functions in `test/`. They run in CI on the oldest supported Julia version (1.11) and on the current one. Tests that need CmdStan run only when `CMDSTAN` is set.
+
+### Notebook projects
+
+`test/runtests.jl` runs each notebook from top to bottom in its own Julia process, and records one test per notebook. Environment variables control the run. Each suite has its own prefix (`SRP_`, `ROS_`, `BWP_`); the rest of the name and its meaning are the same:
+
+| Variable | Meaning | Default |
+|:--|:--|:--|
+| `SRP_NOTEBOOKS` | only notebooks whose path contains this text; several texts separated by commas | all |
+| `SRP_NTASKS` | notebooks run at the same time | 4 |
+| `SRP_TIMEOUT` | seconds per notebook | 1200 (CmdStan), 2400 (DHMC, Turing) |
+| `SRP_STAN` | `true`: also run the Stan comparisons (DHMC and Turing) | `false` |
+
+The script stops with an error when no notebook matches, so that a typing error can't look like a passed test. Empty texts, such as after a trailing comma, are ignored.
+
+The variables are explained, with examples, on one page in the base package's documentation, for all three projects ([Testing the notebooks](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/testing/)).
+
+## READMEs
+
+A README is a summary: what the repository is, how to use it, and where to read more. Long lists, results and function references go in the documentation.
+
+| Section | Base | Support | Notebooks |
+|:--|:-:|:-:|:-:|
+| Badges: CI (or Notebooks) | ✓ | ✓ | ✓ |
+| Badges: documentation, coverage | ✓ | ✓ | |
+| Purpose, or a short introduction | ✓ | ✓ | ✓ |
+| The projects (table: project, sampler, support package) | ✓ | | |
+| Usage, or Running the notebooks | ✓ | ✓ | ✓ |
+| Using the base package on its own | ✓ | | |
+| Installation (for updates or maintenance) | | ✓ | |
+| Using Pluto's package management | | | ✓ |
+| Notebooks | | | ✓ |
+| Documentation (links to the main pages) | ✓ | ✓ | |
+| Testing (one paragraph, with a link) | | | ✓ |
+| References | ✓ | | |
+| License | ✓ | ✓ | ✓ |
+| Acknowledgements | ✓ | | ✓ |
+| Questions and issues | ✓ | ✓ | |
+
+Make clear what a user has to install. Readers of the book install a notebook project, and that brings in both packages. The support package's *Usage* section says so; its *Installation* section is only for people who work on the package.
+
+### License
+
+Every repository has an MIT `LICENSE.md`, with the organization as the copyright holder, and a License section that keeps code and data apart:
+
+* base: "The code in this package is released under the MIT License. The data files in `data/` come from … and remain under the terms of their original sources."
+* support and notebooks: "The code in this package (project) is released under the MIT License. The datasets come with BASE and remain under the terms of their original sources."
+
+The License section is also on the home page of each documentation site.
+
+## Documentation
+
+The four packages each have a Documenter.jl site on GitHub Pages. The notebook projects have none: what concerns them is in the base package's documentation.
+
+| Site | Pages |
+|:--|:--|
+| Base | Home, Results per chapter, Open items per chapter, Testing the notebooks, Acknowledgements, References, Functions |
+| Support | Home, Contents, Example, Functions |
+
+* **Home** has the same text as the README where the two overlap. Change both together.
+* **Functions** documents every exported function. `checkdocs = :exports` in `docs/make.jl` makes the build fail when one is missing.
+* The base package's README links to each support package's site.
+
+### Setting up a site
+
+1. `docs/Project.toml`: Documenter, the package, and the packages that activate its extensions, each with a compat entry.
+2. `docs/make.jl`: load those packages, and list the extensions in `modules`. Documenter only finds docstrings in the modules listed there:
+   ```julia
+   using PKG, Documenter
+   using CmdStan   # activates the CmdStan extension
+
+   makedocs(
+       sitename = "PKG.jl",
+       modules = [PKG, Base.get_extension(PKG, :CmdStanExt)],
+       checkdocs = :exports,
+       repo = Remotes.GitHub("ORG", "PKG.jl"),
+       format = Documenter.HTML(prettyurls = haskey(ENV, "GITHUB_ACTIONS"), edit_link = "main"),
+       pages = ["Home" => "index.md", "Contents" => "contents.md",
+           "Example" => "example.md", "Functions" => "functions.md"],
+   )
+   deploydocs(repo = "github.com/ORG/PKG.jl.git", devbranch = "main", push_preview = true)
+   ```
+3. Add a `docs` job to `CI.yml` and `docs/build/` to `.gitignore`.
+4. Push. The first docs job creates the `gh-pages` branch. Then turn on GitHub Pages, once per repository:
+   ```bash
+   gh api -X POST repos/ORG/PKG.jl/pages -f 'source[branch]=gh-pages' -f 'source[path]=/'
+   ```
+
+A push updates the `dev` version of a site; a release adds a version and moves `stable`. READMEs link to `dev`.
+
+`[name](@ref)` only works within one site. Link to another package's function with its full address.
+
+## GitHub setup
+
+### Workflows
+
+| File | Base | Support | Notebooks | Does |
+|:--|:-:|:-:|:-:|:--|
+| `CI.yml` | ✓ | ✓ | | tests, coverage, documentation |
+| `Notebooks.yml` | | | ✓ | runs the notebooks, weekly and on demand |
+| `TagBot.yml` | ✓ | ✓ | | tags and releases registered versions |
+| `CompatHelper.yml` | ✓ | ✓ | ✓ | proposes new compat bounds, nightly |
+| `dependabot.yml` (in `.github/`) | ✓ | ✓ | ✓ | updates the GitHub Actions |
+
+The default branch is `main` (`master` in StatisticalRethinking.jl, for historical reasons). Branches are deleted automatically when their pull request is merged.
+
+### Notebooks workflow
+
+* Split the notebooks over about four parallel jobs with a matrix of groups, passed on as `SRP_NOTEBOOKS`. Balance the groups by run time, and check that each notebook is in exactly one group. For the SR Turing project this cut a run from more than 70 minutes to 16.
+* Let the jobs share one package cache: `julia-actions/cache` with `include-matrix: false`.
+* Run very slow notebooks only in the weekly run, with an input to include them in a manual run.
+* GitHub's computers were 2.5 to 3 times slower than the Mac used for development. Set `SRP_TIMEOUT` to about three times the slowest local time.
+* Turing notebooks need more memory: `SRP_NTASKS: '2'`.
+* Upload the notebook logs when a run fails.
+
+A push doesn't start this workflow, so the badge shows the last weekly or manual run. After a fix, start one by hand:
+
+```bash
+gh workflow run Notebooks.yml -R ORG/NB.jl --ref main
+```
+
+### Keys and secrets
+
+| Name | Where | Used for |
+|:--|:--|:--|
+| `DOCUMENTER_KEY` | each package; a deploy key with write access, and a secret with the same name | TagBot, CompatHelper |
+| `CODECOV_TOKEN` | the organization, once | coverage uploads |
+
+**`DOCUMENTER_KEY`** is needed because a tag or pull request made with GitHub's own token starts no CI, and that token can't push a tag whose commit changes a workflow file. The key is passed on as `ssh:` in `TagBot.yml` and as `COMPATHELPER_PRIV` in `CompatHelper.yml`. A deploy key belongs to one repository, so make one for each package:
+
+```bash
+for r in PKG1 PKG2 PKG3 PKG4; do K=$(mktemp -d)/key && ssh-keygen -q -t ed25519 -N "" -C DOCUMENTER_KEY -f "$K" && gh repo deploy-key add "$K.pub" -R ORG/$r.jl --title DOCUMENTER_KEY --allow-write && base64 -i "$K" | tr -d '\n' | gh secret set DOCUMENTER_KEY -R ORG/$r.jl && rm "$K" "$K.pub"; done
+```
+
+**`CODECOV_TOKEN`** is an organization secret. On codecov.io, also set the organization's upload token to *Not required* for public repositories; otherwise uploads can be refused.
+
+```bash
+gh secret set CODECOV_TOKEN --org ORG --visibility all
+```
+
+Never put the value of a key or token in a file, an issue or a chat.
+
+## Dependencies
+
+* Every dependency has a compat entry: in each `Project.toml`, for `julia` and the test dependencies too, and in `docs/Project.toml`.
+* A compat entry lists only versions that can be installed together with the other dependencies.
+* CompatHelper covers the main project and, in the packages, `docs/` (`subdirs = ["", "docs"]`).
+
+What to do with a CompatHelper pull request:
+
+| CI result | Action |
+|:--|:--|
+| passes | merge it |
+| fails because another dependency doesn't allow the new version yet | leave it open, and merge it when CI passes |
+| fails in our own code | adapt the code in the same pull request |
+
+Don't close a pull request of the second kind: CompatHelper proposes the same change again in its next run. An example is MetaGraphs 0.9 in StatisticalRethinking.jl, which waits for CausalInference.jl.
+
+CI tests these pull requests with the newest allowed versions, so they can fail while the main branch passes.
+
+## Releases
+
+1. **Is a release needed?** `git diff --stat vX.Y.Z..main` shows what changed since the last one. Changes to only workflows, the README or the license need none. Docstrings, documentation pages and new functions take a patch release. Breaking changes take a new major version (a new minor version for 0.x).
+2. Change `version` in `Project.toml`, push, and wait until CI passes.
+3. Register by commenting on that commit:
+   ```
+   @JuliaRegistrator register
+
+   Release notes:
+
+   ...
+   ```
+   New versions of a registered package are usually merged automatically within half an hour. A new package has a waiting period of three days.
+4. TagBot then makes the tag and the GitHub release, and the tag starts the docs job for `stable`. Check all three.
+
+Register the base package first: a support package can only use what is in the registry.
+
+If TagBot made the tag but not the release (error 403, after a commit that changes workflow files), make the release by hand:
+
+```bash
+gh release create vX.Y.Z -R ORG/PKG.jl --verify-tag --title vX.Y.Z --notes "..."
+```
+
+## Bringing a suite in line
+
+This order worked for SR:
+
+1. Move shared code and data to the base package.
+2. Set up the workflows, keys, coverage and compat entries in all seven repositories.
+3. Base package: shorten the README, build the documentation, document all exported functions.
+4. Notebook projects: make Stan optional, update the test script, split the workflow.
+5. Support packages: shorten the READMEs, build the documentation sites.
+6. Release and register, the base package first.
+7. Link everything together, and check the links.
+
+### Checklist
+
+All repositories:
+
+* `LICENSE.md` names the organization; the README has a License section
+* compat entries for every dependency and for `julia`
+* Dependabot and CompatHelper
+* branches deleted after merging
+
+Packages:
+
+* tests on Julia 1.11 and the current version; coverage upload and badge
+* `DOCUMENTER_KEY`, used by TagBot and CompatHelper
+* documentation site online, with every exported function and a License section
+* registered, tagged and released
+
+Base package:
+
+* holds all data and all shared code
+* pages for results, open items and testing
+* README links to the support packages' sites
+
+Support packages:
+
+* only code for their own sampler
+* *Usage* explains that the notebook project installs the package
+
+Notebook projects:
+
+* use registered packages, without `[sources]`
+* DHMC and Turing: run without CmdStan.jl
+* test script accepts lists and fails when nothing matches
+* `Notebooks.yml` in parallel groups, with a badge
+* *Testing* section links to the page in the base documentation
+
+## Templates
+
+| What | File in StatisticalRethinkingJulia |
+|:--|:--|
+| README, base | [StatisticalRethinking.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/blob/master/README.md) |
+| README, support | [StatisticalRethinkingDHMCPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl/blob/main/README.md) |
+| README, notebooks | [StatisticalRethinkingTuringPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl/blob/main/README.md) |
+| Documentation, base | [StatisticalRethinking.jl/docs](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/tree/master/docs) |
+| Documentation, support | [StatisticalRethinkingDHMCPlutoSupport.jl/docs](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl/tree/main/docs) |
+| Workflows, packages | [StatisticalRethinkingDHMCPlutoSupport.jl/.github](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl/tree/main/.github) |
+| Workflow, notebooks | [Notebooks.yml](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl/blob/main/.github/workflows/Notebooks.yml) |
+| Test script, notebooks | [runtests.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl/blob/main/test/runtests.jl) |

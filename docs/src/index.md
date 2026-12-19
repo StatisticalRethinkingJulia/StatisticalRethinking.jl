@@ -83,7 +83,7 @@ Each project is a Julia environment with chapter-by-chapter Pluto notebooks. Ins
 
 3. Pluto opens in your browser. Type `./` in the `open a file` box and pick a notebook collection and a notebook.
 
-The CmdStan project also needs a [CmdStan](https://mc-stan.org/docs/cmdstan-guide/installation.html) installation, with the environment variable `CMDSTAN` set to its folder. Each project's README has more details.
+The CmdStan project also needs a [CmdStan](https://mc-stan.org/docs/cmdstan-guide/installation.html) installation, with the environment variable `CMDSTAN` set to its folder. Each project's README has more details. To check that the notebooks run, see [Testing the notebooks](@ref).
 
 ## Using StatisticalRethinking.jl on its own
 

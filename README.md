@@ -32,6 +32,7 @@ The [documentation](https://statisticalrethinkingjulia.github.io/StatisticalReth
 
 * [Results per chapter](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/results/): the R check of the CmdStan notebooks, DHMC and Turing against Stan, and run times;
 * [Open items per chapter](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/open_items/): where the CmdStan notebooks still differ from the book;
+* [Testing the notebooks](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/testing/): the test script of the notebook projects and its `SRP_...` variables, with examples;
 * [Functions](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/functions/): the reference of StatisticalRethinking.jl's functions.
 
 Each support package has its own documentation, with its contents, an example and the reference of its functions: [CmdStan](https://statisticalrethinkingjulia.github.io/StatisticalRethinkingCmdStanPlutoSupport.jl/dev/), [DynamicHMC](https://statisticalrethinkingjulia.github.io/StatisticalRethinkingDHMCPlutoSupport.jl/dev/) and [Turing](https://statisticalrethinkingjulia.github.io/StatisticalRethinkingTuringPlutoSupport.jl/dev/).

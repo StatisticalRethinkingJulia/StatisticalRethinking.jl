@@ -40,7 +40,7 @@ Code that needs a heavy package (Makie, CausalInference, CmdStan, …) is a pack
 
 Two rules keep the layers clean:
 
-* Every function in a package is used by its notebooks, or helps to run or check them (such as `cmdstan_info`). Remove what nothing uses.
+* Every function in a package is used by its notebooks, helps to run or check them (such as `cmdstan_info`), or is a documented shortcut for readers' own models (such as `Regression`). Remove the rest.
 * Code that all three support packages need moves to the base package.
 
 ### Registration
@@ -54,6 +54,52 @@ The packages are registered in Julia's General registry, the notebook projects a
 * **Loading:** one `using` line for the support package, which brings in the base package, plus `using CairoMakie` for the plots.
 * **Same notebooks in each project:** the CmdStan project is the reference, checked against the book's own code. The DHMC and Turing projects translate its models, under the same file names.
 * **Records:** open differences from the book go in `docs/Todo.md`. How Stan constructs map to the sampler goes in `docs/Translation.md` (DHMC and Turing).
+
+### Show every model
+
+Readers compare the samplers by reading the models side by side. So in the DHMC and Turing projects each model is written out in the notebook, directly below the Stan version it translates:
+
+* **DHMC:** a struct with the data, a method that returns the log density, and the transformation of the parameters.
+* **Turing:** a `@model` function.
+
+Use the same names for data and parameters as the Stan code, and write the priors out. For example, m5.1 of SR, with Stan's `D ~ normal(a + bA * A, sigma)`:
+
+```julia
+# DHMC
+struct M5_1
+    D::Vector{Float64}
+    A::Vector{Float64}
+end
+
+function (m::M5_1)(θ)
+    (; a, bA, sigma) = θ
+    # Priors
+    lp = logpdf(Normal(0, 0.2), a) + logpdf(Normal(0, 0.5), bA) + logpdf(Exponential(1), sigma)
+    # Likelihood
+    for i in eachindex(m.D)
+        lp += logpdf(Normal(a + bA * m.A[i], sigma), m.D[i])
+    end
+    lp
+end
+
+t5_1 = as((a = asℝ, bA = asℝ, sigma = asℝ₊))
+```
+
+```julia
+# Turing
+@model function m5_1(D, A)
+    a ~ Normal(0, 0.2)
+    bA ~ Normal(0, 0.5)
+    sigma ~ Exponential(1)
+    for i in eachindex(D)
+        D[i] ~ Normal(a + bA * A[i], sigma)
+    end
+end
+```
+
+Don't hide a model behind a function of the support package, even when many models have the same form. A package may offer such a function as a shortcut for readers' own models, as SR's `Regression` does, but the notebooks don't use it for the book's models.
+
+One definition may serve several models if it is written out in the notebook itself, such as the polynomials of degree 1 to 6 in SR's 07.1.
 
 ### Stan in the DHMC and Turing projects
 
@@ -297,6 +343,7 @@ Support packages:
 Notebook projects:
 
 * use registered packages, without `[sources]`
+* DHMC and Turing: every model written out below its Stan version
 * DHMC and Turing: run without CmdStan.jl
 * test script accepts lists and fails when nothing matches
 * `Notebooks.yml` in parallel groups, with a badge

@@ -18,5 +18,5 @@ var DOC_VERSIONS = [
   "v0.1",
   "latest",
 ];
-var DOCUMENTER_NEWEST = "v6.0.1";
+var DOCUMENTER_NEWEST = "v6.0.2";
 var DOCUMENTER_STABLE = "stable";

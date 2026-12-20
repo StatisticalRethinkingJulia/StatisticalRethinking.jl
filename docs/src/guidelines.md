@@ -28,7 +28,7 @@ Below, `ORG` is the organization, `BASE` the base package, `SUPPORT` a support p
 
 **Base package.** Everything the three notebook projects share:
 
-* the book's datasets, in `data/`, and one function that returns their path (`sr_datadir`);
+* the book's datasets, in `data/`, and one function that returns their path (`sr_datadir`); `data/README.md` lists the datasets, with their contents, original sources and license;
 * the functions used by all three projects: summaries, intervals, model comparison, plotting;
 * the documentation of the suite as a whole.
 
@@ -163,7 +163,7 @@ Make clear what a user has to install. Readers of the book install a notebook pr
 
 Every repository has an MIT `LICENSE.md`, with the organization as the copyright holder, and a License section that keeps code and data apart:
 
-* base: "The code in this package is released under the MIT License. The data files in `data/` come from … and remain under the terms of their original sources."
+* base: "The code in this package is released under the MIT License. The data files in `data/` come from … and remain under the terms of their original sources; data/README.md names the sources."
 * support and notebooks: "The code in this package (project) is released under the MIT License. The datasets come with BASE and remain under the terms of their original sources."
 
 The License section is also on the home page of each documentation site.
@@ -318,6 +318,7 @@ This order worked for SR:
 All repositories:
 
 * `LICENSE.md` names the organization; the README has a License section
+* base: `data/README.md` names the source of each dataset, or says that it is unknown
 * compat entries for every dependency and for `julia`
 * Dependabot and CompatHelper
 * branches deleted after merging

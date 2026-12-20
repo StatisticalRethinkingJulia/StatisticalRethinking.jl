@@ -64,10 +64,6 @@ PrussianHorses, Rinder, UFClefties, Wines2012, Wolfdice, elephants, foxes,
 galapagos, islands, islandsDistMatrix (`.rda`), salamanders, willowtitn.
 `homeworkch3.R` holds the data of the chapter 3 practice problems.
 
-In `AMTL.csv`, the columns `age` and `stdev.age` hold codes instead of years: 279 and
-309 in the first row, where the current file of the `rethinking` package has 37.56 and
-6.90. Use the package's file for an analysis with age.
-
 ## Sources
 
 The original sources, as given in the help pages of the `rethinking` package.

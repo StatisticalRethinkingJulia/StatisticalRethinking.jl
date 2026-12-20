@@ -72,6 +72,20 @@ The datasets and shared functions can be used without the notebooks, e.g. for up
 
 To use them with a sampler, add that sampler's support package instead; it re-exports StatisticalRethinking.jl.
 
+## License
+
+The code in this package is released under the [MIT License](LICENSE.md). The data files in `data/` come from the `rethinking` R package and remain under the terms of their original sources.
+
+## Acknowledgements
+
+Of course, without the excellent textbook by Richard McElreath, this package would not have been possible. The author has also been supportive of this work and gave permission to use the datasets.
+
+This work builds on earlier versions of StatisticalRethinking.jl, and on work by Karajan, Max Lapan and many other contributors.
+
+## Questions and issues
+
+Questions and contributions are very welcome, as are feature requests and suggestions. Please open an [issue](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/issues) if you encounter any problems or have a question.
+
 ## References
 
 Of course this package is focused on:
@@ -107,17 +121,3 @@ There is no shortage of other good books on Bayesian statistics. A few of my fav
 A good book to understand most of the Julia constructs used in the notebooks is:
 
 13. [Bogumił Kamiński: Julia for Data Analysis](https://www.manning.com/books/julia-for-data-analysis).
-
-## License
-
-The code in this package is released under the [MIT License](LICENSE.md). The data files in `data/` come from the `rethinking` R package and remain under the terms of their original sources.
-
-## Acknowledgements
-
-Of course, without the excellent textbook by Richard McElreath, this package would not have been possible. The author has also been supportive of this work and gave permission to use the datasets.
-
-This work builds on earlier versions of StatisticalRethinking.jl, and on work by Karajan, Max Lapan and many other contributors.
-
-## Questions and issues
-
-Questions and contributions are very welcome, as are feature requests and suggestions. Please open an [issue](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/issues) if you encounter any problems or have a question.

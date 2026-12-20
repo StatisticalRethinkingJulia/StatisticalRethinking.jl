@@ -152,10 +152,10 @@ A README is a summary: what the repository is, how to use it, and where to read 
 | Notebooks | | | ✓ |
 | Documentation (links to the main pages) | ✓ | ✓ | |
 | Testing (one paragraph, with a link) | | | ✓ |
-| References | ✓ | | |
 | License | ✓ | ✓ | ✓ |
 | Acknowledgements | ✓ | | ✓ |
 | Questions and issues | ✓ | ✓ | |
+| References | ✓ | | |
 
 Make clear what a user has to install. Readers of the book install a notebook project, and that brings in both packages. The support package's *Usage* section says so; its *Installation* section is only for people who work on the package.
 

@@ -8,7 +8,9 @@
 
 ## Purpose
 
-[Statistical Rethinking](https://xcelab.net/rm/statistical-rethinking/) (2nd edition) by Richard McElreath is a hands-on course: the book's R code, written with the "rethinking" package, is meant to be run, changed and run again. The StatisticalRethinkingJulia organization offers three Julia projects that work through the book's code, chapter by chapter, in [Pluto](https://plutojl.org) notebooks.
+[Statistical Rethinking](https://xcelab.net/rm/statistical-rethinking/) (2nd edition) by Richard McElreath is a hands-on course: the book's R code, written with the "rethinking" package, is meant to be run, changed and run again.
+
+The StatisticalRethinkingJulia organization offers three Julia projects that work through the book's code, chapter by chapter, in [Pluto](https://plutojl.org) notebooks.
 
 StatisticalRethinking.jl is their shared base: the "rethinking" datasets (`sr_datadir`) and the functions all three notebook projects use. Each project's support package re-exports it and adds only the code for its own sampler.
 

@@ -33,7 +33,7 @@ Environment variables control the run:
 |:--|:--|:--|
 | `SRP_NOTEBOOKS` | which notebooks to run | all |
 | `SRP_NTASKS` | number of notebooks run at the same time | 4 |
-| `SRP_TIMEOUT` | seconds allowed per notebook | 1200 (CmdStan), 2400 (DHMC, Turing) |
+| `SRP_TIMEOUT` | seconds allowed per notebook | 2400 |
 | `SRP_STAN` | `true`: also run the Stan comparisons (DHMC and Turing only) | `false` |
 
 Put them in front of the command to set them for that run only. The examples below are run from the project's folder.

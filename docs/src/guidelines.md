@@ -128,7 +128,7 @@ Each package has tests of its own functions in `test/`. They run in CI on the ol
 |:--|:--|:--|
 | `SRP_NOTEBOOKS` | only notebooks whose path contains this text; several texts separated by commas | all |
 | `SRP_NTASKS` | notebooks run at the same time | 4 |
-| `SRP_TIMEOUT` | seconds per notebook | 1200 (CmdStan), 2400 (DHMC, Turing) |
+| `SRP_TIMEOUT` | seconds per notebook | 2400 |
 | `SRP_STAN` | `true`: also run the Stan comparisons (DHMC and Turing) | `false` |
 
 The script stops with an error when no notebook matches, so that a typing error can't look like a passed test. Empty texts, such as after a trailing comma, are ignored.

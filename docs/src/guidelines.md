@@ -53,13 +53,36 @@ The packages are registered in Julia's General registry, the notebook projects a
 * **Environment:** each notebook starts with `Pkg.activate(expanduser("~/.julia/dev/NB"))`, so all notebooks share the project's environment.
 * **Loading:** one `using` line for the support package, which brings in the base package, plus `using CairoMakie` for the plots.
 * **Same notebooks in each project:** the CmdStan project is the reference, checked against the book's own code. The DHMC and Turing projects translate its models, under the same file names.
-* **Records:** open differences from the book go in `docs/Todo.md`. How Stan constructs map to the sampler goes in `docs/Translation.md` (DHMC and Turing).
+* **Format:** the files are as Pluto itself saves them, with the same Pluto version in all three projects (now 1.1.2); see [File format](#File-format).
+* **Records:** open differences from the book go in `docs/Todo.md`. When an item there is closed, also update the base package's *Open items* page. How Stan constructs map to the sampler goes in `docs/Translation.md` (DHMC and Turing).
+
+### File format
+
+The first lines of a notebook file name the Pluto version that saved it (`# v1.1.2`). Move to a new Pluto version in all three projects at the same time, in pull requests that change nothing else: Pluto may also store cells in another order in the file, which makes the diffs large. The order shown in the notebook stays the same.
+
+After editing a notebook outside Pluto, load it once with that version. This also saves it:
+
+```julia
+using Pluto     # 1.1.2
+Pluto.load_notebook("notebooks/SR2/08-Conditional manatees.jl")
+```
+
+Then look at the diff: only your own change, the version line and the order of cells may differ. If Pluto warns that the notebook might not have loaded correctly, compare it with the backup file that the warning names, and don't commit that backup.
+
+The test script runs the files as plain Julia scripts, so it doesn't notice these problems:
+
+* **Something defined in two cells.** Pluto refuses this with "Multiple definitions". It also applies to a struct and a method that makes it callable, `(m::M5_1)(θ)`: keep them in one cell. Give a second version of the log density its own name, such as `logp13_4nc(m::M13_4, θ)` for the non-centered m13.4.
+* **No blank line between the end of a cell and the next `# ╔═╡` line.** Pluto then drops the last character of the cell, so `end` becomes `en`.
+
+The reverse also happens: a notebook that works in Pluto can fail as a script. Pluto only sees the variables inside a macro call such as `@time` after the notebook has run, and may until then store a cell before the one it depends on. Open and run such a notebook in Pluto, so that it is saved in the right order.
+
+Close the notebooks in Pluto before `git pull`, and reopen them afterwards. An open notebook can write its old version back.
 
 ### Show every model
 
 Readers compare the samplers by reading the models side by side. So in the DHMC and Turing projects each model is written out in the notebook, directly below the Stan version it translates:
 
-* **DHMC:** a struct with the data, a method that returns the log density, and the transformation of the parameters.
+* **DHMC:** a struct with the data, a method that returns the log density (in the same cell as the struct), and the transformation of the parameters.
 * **Turing:** a `@model` function.
 
 Use the same names for data and parameters as the Stan code, and write the priors out. For example, m5.1 of SR, with Stan's `D ~ normal(a + bA * A, sigma)`:
@@ -114,6 +137,16 @@ These projects must run without Stan. The Stan version of each model is shown in
 
 A translation counts as done when its posterior means lie within about 0.1 posterior standard deviation of Stan's. The exceptions are explained on the results page.
 
+### Checking against the book
+
+The CmdStan notebooks are compared with the book's R code, code box by code box: numbers, tables and figures. Record in `docs/Todo.md`:
+
+* the values of the notebook and of R, side by side;
+* the versions of R, the book's R package and CmdStan;
+* the boxes that were not run in R, and why.
+
+Say whether a difference is only sampling noise or has another cause, such as sampling where the book uses `quap()`.
+
 ## Testing
 
 ### Packages
@@ -132,6 +165,10 @@ Each package has tests of its own functions in `test/`. They run in CI on the ol
 | `SRP_STAN` | `true`: also run the Stan comparisons (DHMC and Turing) | `false` |
 
 The script stops with an error when no notebook matches, so that a typing error can't look like a passed test. Empty texts, such as after a trailing comma, are ignored.
+
+The logs are kept after the run (`mktempdir(; cleanup = false)`). Without that, Julia deletes them when it exits, and a failed run on GitHub has nothing to upload.
+
+The test shows that a notebook runs as a script, not that Pluto accepts it; see [File format](#File-format).
 
 The variables are explained, with examples, on one page in the base package's documentation, for all three projects ([Testing the notebooks](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/testing/)).
 
@@ -230,14 +267,18 @@ The default branch is `main` (`master` in StatisticalRethinking.jl, for historic
 * Let the jobs share one package cache: `julia-actions/cache` with `include-matrix: false`.
 * Run very slow notebooks only in the weekly run, with an input to include them in a manual run.
 * GitHub's computers were 2.5 to 3 times slower than the Mac used for development. Set `SRP_TIMEOUT` to about three times the slowest local time.
+* Run times on GitHub also differ from run to run: the slowest SR CmdStan notebook took 412 seconds in one run and 972 in the next. Raise `SRP_TIMEOUT` when a notebook comes near it, before one times out.
 * Turing notebooks need more memory: `SRP_NTASKS: '2'`.
+* Point `TMPDIR` to a folder in the workspace, for the logs, and create it in the first step after the checkout. If it doesn't exist when Julia first runs, the cache step reports "Failed to update registries". Don't use a hidden folder: `upload-artifact` skips those.
 * Upload the notebook logs when a run fails.
 
-A push doesn't start this workflow, so the badge shows the last weekly or manual run. After a fix, start one by hand:
+A push doesn't start this workflow, so the badge shows the last weekly or manual run. After a fix, start one by hand. For a pull request that changes notebooks or the test script, run it on the branch before merging, with the slow notebooks if they changed:
 
 ```bash
-gh workflow run Notebooks.yml -R ORG/NB.jl --ref main
+gh workflow run Notebooks.yml -R ORG/NB.jl --ref main     # or the branch; add -f chapter14=true for SR's slowest notebook
 ```
+
+A fix in the test script or workflow of one notebook project usually applies to the other two, and to the other suites. Change them together, and update these guidelines and the page on testing when a default changes.
 
 ### Keys and secrets
 
@@ -344,9 +385,10 @@ Support packages:
 Notebook projects:
 
 * use registered packages, without `[sources]`
+* all notebooks saved by the same Pluto version, without multiple definitions
 * DHMC and Turing: every model written out below its Stan version
 * DHMC and Turing: run without CmdStan.jl
-* test script accepts lists and fails when nothing matches
+* test script accepts lists and fails when nothing matches, and keeps the logs
 * `Notebooks.yml` in parallel groups, with a badge
 * *Testing* section links to the page in the base documentation
 

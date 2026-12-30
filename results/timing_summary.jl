@@ -16,7 +16,7 @@ function read_all(sampler, what)
     files = isdir(dir) ? filter(endswith("_$what.csv"), sort(readdir(dir))) : String[]
     isempty(files) && return DataFrame()
     reduce((a, b) -> vcat(a, b; cols = :union),
-        [CSV.read(joinpath(dir, f), DataFrame; types = Dict(:notebook => String, :model => String, :fit => String)) for f in files])
+        [CSV.read(joinpath(dir, f), DataFrame; types = Dict(:notebook => String, :model => String, :fit => String), validate = false) for f in files])
 end
 
 function sampler_summary(sampler)
@@ -59,8 +59,8 @@ of(c) = filter(k -> chapter(k[1]) == c, complete)
 chapters = unique(chapter(k[1]) for k in complete)
 
 table(totals, ["Ch."; "Models"; labels .* " (s)"],
-    [[[string(c), string(length(of(c)))]; [number(total(s, of(c))) for (s, _) in SAMPLERS]] for c in chapters] ∪
-    [[["**All**", string(length(complete))]; [number(total(s, complete)) for (s, _) in SAMPLERS]]])
+    [[[string(c); string(length(of(c))); [number(total(s, of(c))) for (s, _) in SAMPLERS]] for c in chapters];
+     [["**All**"; string(length(complete)); [number(total(s, complete)) for (s, _) in SAMPLERS]]]])
 table(loads, ["Ch."; labels],
     [[string(c); [@sprintf("%.1f", median(value(s, k, :load_before) for k in of(c))) for (s, _) in SAMPLERS]] for c in chapters])
 table(fits, ["Notebook"; "Model"; "Build (s)"; labels .* " (s)"; labels .* " min. ESS"; labels .* " ESS/s"; labels .* " divergent"],

@@ -70,12 +70,13 @@ table(fits, ["Notebook"; "Model"; "Build (s)"; labels .* " (s)"; labels .* " min
       [number(value(s, k, :ess_per_s)) for (s, _) in SAMPLERS];
       [string(value(s, k, :divergent_max)) for (s, _) in SAMPLERS]] for k in complete])
 
-# The tables go between the comments `<!-- name -->` and `<!-- end name -->` of the page
+# A table replaces the one under its heading of the page
 if isfile(PAGE)
     text = read(PAGE, String)
-    for (name, io) in ("totals" => totals, "loads" => loads, "fits" => fits)
-        a, b = findfirst("<!-- $name -->\n", text), findfirst("<!-- end $name -->", text)
-        global text = text[1:last(a)] * "\n" * String(take!(io)) * text[first(b):end]
+    for (name, io) in ("Totals per chapter" => totals, "Load of the machine" => loads, "Every model" => fits)
+        old = match(Regex("^## $name\\n(?:(?!\\|).*\\n)*\\K(?:\\|.*\\n)+", "m"), text)
+        global text = text[1:prevind(text, old.offset)] * strip(String(take!(io))) * "\n" *
+            text[old.offset + ncodeunits(old.match):end]
     end
     write(PAGE, text)
 else

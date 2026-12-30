@@ -61,3 +61,20 @@
         @info "CMDSTAN not set: skipping the CmdStan.jl tests"
     end
 end
+
+@testset "cmdstan_info" begin
+    info = cmdstan_info()
+    @test info.statisticalrethinking >= v"7"
+    @test info.cmdstan_jl >= v"7"
+    if haskey(ENV, "CMDSTAN")
+        @test info.cmdstan_home == ENV["CMDSTAN"]
+        @test info.cmdstan_version isa VersionNumber
+    end
+    # Without any CmdStan location set
+    withenv("CMDSTAN" => nothing, "JULIA_CMDSTAN_HOME" => nothing, "CMDSTAN_HOME" => nothing) do
+        if CmdStan._CMDSTAN_HOME[] == ""
+            @test cmdstan_info().cmdstan_home === nothing
+            @test cmdstan_info().cmdstan_version === nothing
+        end
+    end
+end

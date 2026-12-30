@@ -2,13 +2,15 @@ using StatisticalRethinking, Documenter
 
 # Load the packages that activate StatisticalRethinking.jl's extensions, so the
 # docstrings of the extension methods are included as well.
-using CmdStan, CausalInference, MetaGraphs, GraphViz, CairoMakie
+using CmdStan, DynamicHMC, Turing, MCMCChains
+using CausalInference, MetaGraphs, GraphViz, CairoMakie
 
 DOC_ROOT = @__DIR__
 DocDir = joinpath(@__DIR__, "src")
 
 page_list = Array{Pair{String, Any}, 1}();
 append!(page_list, [Pair("Home", "index.md")])
+append!(page_list, [Pair("Using a sampler", "samplers.md")])
 append!(page_list, [Pair("Results per chapter", "results.md")])
 append!(page_list, [Pair("Timings of the samplers", "timings.md")])
 append!(page_list, [Pair("Open items per chapter", "open_items.md")])
@@ -22,7 +24,7 @@ makedocs(
     format = Documenter.HTML(prettyurls = haskey(ENV, "GITHUB_ACTIONS")),
     root = DOC_ROOT,
     modules = [StatisticalRethinking; [Base.get_extension(StatisticalRethinking, e)
-        for e in (:CmdStanExt, :CausalInferenceExt, :GraphVizExt, :MakieExt)]],
+        for e in (:CmdStanExt, :DynamicHMCExt, :TuringExt, :CausalInferenceExt, :GraphVizExt, :MakieExt)]],
     checkdocs = :exports,
     sitename = "StatisticalRethinking.jl",
     authors = "Rob Goedman and contributors.",

@@ -1,57 +1,60 @@
 # Guidelines for a book suite
 
-A *book suite* is the set of Julia packages and Pluto notebook projects that work through one book. There are three: Statistical Rethinking (SR), Regression and Other Stories (ROS) and Bayesian Workflow (BW).
+A *book suite* is the set of Julia packages and Pluto notebook projects that work through one book. There are four: Statistical Rethinking (SR), Regression and Other Stories (ROS), Bayesian Workflow (BW) and ARM (Data Analysis Using Regression and Multilevel/Hierarchical Models).
 
-These guidelines describe how a suite is put together, so that the three look and work the same. SR is the reference: where a guideline leaves something open, do what the SR repositories do. [Templates](#Templates) lists the files to copy.
+These guidelines describe how a suite is put together, so that they look and work the same. SR is the reference: where a guideline leaves something open, do what the SR repositories do.
+
+!!! note
+    Each suite used to have a third layer: a support package per sampler. In ARM and SR their code is now in the base package, as extensions. ROS and BW still have their support packages, and will follow.
+
+[Templates](#Templates) lists the files to copy.
 
 ## The parts of a suite
 
-A suite has seven repositories in one GitHub organization:
+A suite has four repositories in one GitHub organization:
 
 | Part | Number | SR example | Registered |
 |:--|:-:|:--|:-:|
 | Base package | 1 | StatisticalRethinking.jl | yes |
-| Support package | 3, one per sampler | StatisticalRethinking**X**PlutoSupport.jl | yes |
 | Notebook project | 3, one per sampler | StatisticalRethinking**X**Pluto.jl | no |
 
 **X** is the sampler: `CmdStan`, `DHMC` (DynamicHMC.jl) or `Turing`.
 
-Each layer depends only on the one before it:
+A notebook project depends on the base package and on the package of its sampler.
 
-```
-base package  →  support package X  →  notebook project X
-```
-
-Below, `ORG` is the organization, `BASE` the base package, `SUPPORT` a support package, `NB` a notebook project and `PKG` any package.
+Below, `ORG` is the organization, `BASE` the base package, `NB` a notebook project and `PKG` any package.
 
 ### What goes where
 
 **Base package.** Everything the three notebook projects share:
 
 * the book's datasets, in `data/`, and one function that returns their path (`sr_datadir`); `data/README.md` lists the datasets, with their contents, original sources and license;
-* the functions used by all three projects: summaries, intervals, model comparison, plotting;
+* the functions used by the projects: summaries, intervals, model comparison, plotting, and the code for each sampler;
 * the documentation of the suite as a whole.
 
-Code that needs a heavy package (Makie, CausalInference, CmdStan, …) is a package extension in `ext/`, with a documented stub in `src/`.
+Code that needs a heavy package (a sampler, Makie, CausalInference, …) is a package extension in `ext/`, with a documented stub in `src/`:
 
-**Support package.** Re-exports the base package and adds only the code for its own sampler. It may add methods to functions the base package declares, such as `posterior_df(::DHMCResult)`. It holds no data files and no copies of shared code.
+* The extension of a sampler loads with that sampler's package: `using CmdStan`, `using DynamicHMC`, or `using Turing, MCMCChains`.
+* An extension can only load the packages that trigger it and the dependencies of the base package. So the smaller packages a sampler extension needs (ForwardDiff, TransformVariables, Optim, …) are ordinary dependencies.
+* An extension can't export names. Each function it adds has a stub in `src/samplers/`, with the docstring and the `export`. The result types are there too, and code that needs no sampler, such as the summary of a table of draws.
+* An error hint says which package to load when a function is called without its sampler (`EXTENSION_FUNCTIONS` in `src/interface.jl`).
 
 **Notebook project.** The notebooks, their environment and the test script. A function that more than one notebook needs belongs in a package.
 
-Two rules keep the layers clean:
+Two rules keep the packages clean:
 
 * Every function in a package is used by its notebooks, helps to run or check them (such as `cmdstan_info`), or is a documented shortcut for readers' own models (such as `Regression`). Remove the rest.
-* Code that all three support packages need moves to the base package.
+* Code that more than one extension needs goes in `src/`.
 
 ### Registration
 
-The packages are registered in Julia's General registry, the notebook projects are not. A notebook project uses the registered versions of its packages. `[sources]` entries that point to a local folder are only for the time before the first registration.
+The base package is registered in Julia's General registry, the notebook projects are not. A notebook project uses the registered version. `[sources]` entries that point to a local folder are only for the time before the first registration.
 
 ## Notebooks
 
 * **Location:** `notebooks/<book>/`, with the chapter or section number first in the file name (`08-Conditional manatees.jl`, `09.4-Easy HMC.jl`). Other collections get their own folder next to it.
 * **Environment:** each notebook starts with `Pkg.activate(expanduser("~/.julia/dev/NB"))`, so all notebooks share the project's environment.
-* **Loading:** one `using` line for the support package, which brings in the base package, plus `using CairoMakie` for the plots.
+* **Loading:** one `using` line with the base package and the packages of the sampler, which load its extension, plus `using CairoMakie` for the plots. For example `using StatisticalRethinking, DynamicHMC, TransformVariables`; see [Using a sampler](@ref).
 * **Same notebooks in each project:** the CmdStan project is the reference, checked against the book's own code. The DHMC and Turing projects translate its models, under the same file names.
 * **Format:** the files are as Pluto itself saves them, with the same Pluto version in all three projects (now 1.1.2); see [File format](#File-format).
 * **Records:** open differences from the book go in `docs/Todo.md`. When an item there is closed, also update the base package's *Open items* page. How Stan constructs map to the sampler goes in `docs/Translation.md` (DHMC and Turing).
@@ -120,7 +123,7 @@ t5_1 = as((a = asℝ, bA = asℝ, sigma = asℝ₊))
 end
 ```
 
-Don't hide a model behind a function of the support package, even when many models have the same form. A package may offer such a function as a shortcut for readers' own models, as SR's `Regression` does, but the notebooks don't use it for the book's models.
+Don't hide a model behind a function of the base package, even when many models have the same form. A package may offer such a function as a shortcut for readers' own models, as SR's `Regression` does, but the notebooks don't use it for the book's models.
 
 One definition may serve several models if it is written out in the notebook itself, such as the polynomials of degree 1 to 6 in SR's 07.1.
 
@@ -128,7 +131,7 @@ One definition may serve several models if it is written out in the notebook its
 
 These projects must run without Stan. The Stan version of each model is shown in the notebook, but only runs on request:
 
-* CmdStan.jl is not a dependency of the project. In the support package it is a weak dependency, for `compare_with_stan`.
+* CmdStan.jl is not a dependency of the project. The comparison cells load it, which adds `compare_with_stan`.
 * The comparison cells are switched on by one cell, which reads an environment variable:
   ```julia
   compare_stan = get(ENV, "SRP_STAN", "false") == "true"
@@ -176,47 +179,42 @@ The variables are explained, with examples, on one page in the base package's do
 
 A README is a summary: what the repository is, how to use it, and where to read more. Long lists, results and function references go in the documentation.
 
-| Section | Base | Support | Notebooks |
-|:--|:-:|:-:|:-:|
-| Badges: CI (or Notebooks) | ✓ | ✓ | ✓ |
-| Badges: documentation, coverage | ✓ | ✓ | |
-| Purpose, or a short introduction | ✓ | ✓ | ✓ |
-| The projects (table: project, sampler, support package) | ✓ | | |
-| Usage, or Running the notebooks | ✓ | ✓ | ✓ |
-| Using the base package on its own | ✓ | | |
-| Installation (for updates or maintenance) | | ✓ | |
-| Using Pluto's package management | | | ✓ |
-| Notebooks | | | ✓ |
-| Documentation (links to the main pages) | ✓ | ✓ | |
-| Testing (one paragraph, with a link) | | | ✓ |
-| License | ✓ | ✓ | ✓ |
-| Acknowledgements | ✓ | | ✓ |
-| Questions and issues | ✓ | ✓ | |
-| References | ✓ | | |
+| Section | Base | Notebooks |
+|:--|:-:|:-:|
+| Badges: CI (or Notebooks) | ✓ | ✓ |
+| Badges: documentation, coverage | ✓ | |
+| Purpose, or a short introduction | ✓ | ✓ |
+| The projects (table: project, sampler) | ✓ | |
+| Usage, or Running the notebooks | ✓ | ✓ |
+| Using the base package on its own | ✓ | |
+| Using Pluto's package management | | ✓ |
+| Notebooks | | ✓ |
+| Documentation (links to the main pages) | ✓ | |
+| Testing (one paragraph, with a link) | | ✓ |
+| License | ✓ | ✓ |
+| Acknowledgements | ✓ | ✓ |
+| Questions and issues | ✓ | |
+| References | ✓ | |
 
-Make clear what a user has to install. Readers of the book install a notebook project, and that brings in both packages. The support package's *Usage* section says so; its *Installation* section is only for people who work on the package.
+Make clear what a user has to install. Readers of the book install a notebook project, and that brings in the base package and the sampler.
 
 ### License
 
 Every repository has an MIT `LICENSE.md`, with the organization as the copyright holder, and a License section that keeps code and data apart:
 
 * base: "The code in this package is released under the MIT License. The data files in `data/` come from … and remain under the terms of their original sources; data/README.md names the sources."
-* support and notebooks: "The code in this package (project) is released under the MIT License. The datasets come with BASE and remain under the terms of their original sources."
+* notebooks: "The code in this project is released under the MIT License. The datasets come with BASE and remain under the terms of their original sources."
 
-The License section is also on the home page of each documentation site.
+The License section is also on the home page of the documentation site.
 
 ## Documentation
 
-The four packages each have a Documenter.jl site on GitHub Pages. The notebook projects have none: what concerns them is in the base package's documentation.
+The base package has a Documenter.jl site on GitHub Pages. The notebook projects have none: what concerns them is in the base package's documentation.
 
-| Site | Pages |
-|:--|:--|
-| Base | Home, Results per chapter, Open items per chapter, Testing the notebooks, Acknowledgements, References, Functions |
-| Support | Home, Contents, Example, Functions |
+Its pages are: Home, Using a sampler, Results per chapter, Open items per chapter, Testing the notebooks, Acknowledgements, References and Functions.
 
 * **Home** has the same text as the README where the two overlap. Change both together.
 * **Functions** documents every exported function. `checkdocs = :exports` in `docs/make.jl` makes the build fail when one is missing.
-* The base package's README links to each support package's site.
 
 ### Setting up a site
 
@@ -232,8 +230,8 @@ The four packages each have a Documenter.jl site on GitHub Pages. The notebook p
        checkdocs = :exports,
        repo = Remotes.GitHub("ORG", "PKG.jl"),
        format = Documenter.HTML(prettyurls = haskey(ENV, "GITHUB_ACTIONS"), edit_link = "main"),
-       pages = ["Home" => "index.md", "Contents" => "contents.md",
-           "Example" => "example.md", "Functions" => "functions.md"],
+       pages = ["Home" => "index.md", "Using a sampler" => "samplers.md",
+           "Functions" => "functions.md"],
    )
    deploydocs(repo = "github.com/ORG/PKG.jl.git", devbranch = "main", push_preview = true)
    ```
@@ -251,13 +249,13 @@ A push updates the `dev` version of a site; a release adds a version and moves `
 
 ### Workflows
 
-| File | Base | Support | Notebooks | Does |
-|:--|:-:|:-:|:-:|:--|
-| `CI.yml` | ✓ | ✓ | | tests, coverage, documentation |
-| `Notebooks.yml` | | | ✓ | runs the notebooks, weekly and on demand |
-| `TagBot.yml` | ✓ | ✓ | | tags and releases registered versions |
-| `CompatHelper.yml` | ✓ | ✓ | ✓ | proposes new compat bounds, nightly |
-| `dependabot.yml` (in `.github/`) | ✓ | ✓ | ✓ | updates the GitHub Actions |
+| File | Base | Notebooks | Does |
+|:--|:-:|:-:|:--|
+| `CI.yml` | ✓ | | tests, coverage, documentation |
+| `Notebooks.yml` | | ✓ | runs the notebooks, weekly and on demand |
+| `TagBot.yml` | ✓ | | tags and releases registered versions |
+| `CompatHelper.yml` | ✓ | ✓ | proposes new compat bounds, nightly |
+| `dependabot.yml` (in `.github/`) | ✓ | ✓ | updates the GitHub Actions |
 
 The default branch is `main` (`master` in StatisticalRethinking.jl, for historical reasons). Branches are deleted automatically when their pull request is merged.
 
@@ -290,7 +288,7 @@ A fix in the test script or workflow of one notebook project usually applies to 
 **`DOCUMENTER_KEY`** is needed because a tag or pull request made with GitHub's own token starts no CI, and that token can't push a tag whose commit changes a workflow file. The key is passed on as `ssh:` in `TagBot.yml` and as `COMPATHELPER_PRIV` in `CompatHelper.yml`. A deploy key belongs to one repository, so make one for each package:
 
 ```bash
-for r in PKG1 PKG2 PKG3 PKG4; do K=$(mktemp -d)/key && ssh-keygen -q -t ed25519 -N "" -C DOCUMENTER_KEY -f "$K" && gh repo deploy-key add "$K.pub" -R ORG/$r.jl --title DOCUMENTER_KEY --allow-write && base64 -i "$K" | tr -d '\n' | gh secret set DOCUMENTER_KEY -R ORG/$r.jl && rm "$K" "$K.pub"; done
+for r in PKG1 PKG2; do K=$(mktemp -d)/key && ssh-keygen -q -t ed25519 -N "" -C DOCUMENTER_KEY -f "$K" && gh repo deploy-key add "$K.pub" -R ORG/$r.jl --title DOCUMENTER_KEY --allow-write && base64 -i "$K" | tr -d '\n' | gh secret set DOCUMENTER_KEY -R ORG/$r.jl && rm "$K" "$K.pub"; done
 ```
 
 **`CODECOV_TOKEN`** is an organization secret. On codecov.io, also set the organization's upload token to *Not required* for public repositories; otherwise uploads can be refused.
@@ -334,7 +332,7 @@ CI tests these pull requests with the newest allowed versions, so they can fail 
    New versions of a registered package are usually merged automatically within half an hour. A new package has a waiting period of three days.
 4. TagBot then makes the tag and the GitHub release, and the tag starts the docs job for `stable`. Check all three.
 
-Register the base package first: a support package can only use what is in the registry.
+Register the base package before the notebook projects use its new version: a project can only use what is in the registry.
 
 If TagBot made the tag but not the release (error 403, after a commit that changes workflow files), make the release by hand:
 
@@ -347,11 +345,11 @@ gh release create vX.Y.Z -R ORG/PKG.jl --verify-tag --title vX.Y.Z --notes "..."
 This order worked for SR:
 
 1. Move shared code and data to the base package.
-2. Set up the workflows, keys, coverage and compat entries in all seven repositories.
+2. Set up the workflows, keys, coverage and compat entries in all repositories.
 3. Base package: shorten the README, build the documentation, document all exported functions.
 4. Notebook projects: make Stan optional, update the test script, split the workflow.
-5. Support packages: shorten the READMEs, build the documentation sites.
-6. Release and register, the base package first.
+5. Move the code for each sampler to extensions of the base package.
+6. Release and register the base package, then switch the notebook projects to it.
 7. Link everything together, and check the links.
 
 ### Checklist
@@ -375,12 +373,7 @@ Base package:
 
 * holds all data and all shared code
 * pages for results, open items and testing
-* README links to the support packages' sites
-
-Support packages:
-
-* only code for their own sampler
-* *Usage* explains that the notebook project installs the package
+* code for a sampler in an extension, with documented stubs in `src/samplers/`
 
 Notebook projects:
 
@@ -397,10 +390,9 @@ Notebook projects:
 | What | File in StatisticalRethinkingJulia |
 |:--|:--|
 | README, base | [StatisticalRethinking.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/blob/master/README.md) |
-| README, support | [StatisticalRethinkingDHMCPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl/blob/main/README.md) |
 | README, notebooks | [StatisticalRethinkingTuringPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl/blob/main/README.md) |
 | Documentation, base | [StatisticalRethinking.jl/docs](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/tree/master/docs) |
-| Documentation, support | [StatisticalRethinkingDHMCPlutoSupport.jl/docs](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl/tree/main/docs) |
-| Workflows, packages | [StatisticalRethinkingDHMCPlutoSupport.jl/.github](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl/tree/main/.github) |
+| Workflows, packages | [StatisticalRethinking.jl/.github](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/tree/master/.github) |
+| Extensions | [StatisticalRethinking.jl/ext](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/tree/master/ext) |
 | Workflow, notebooks | [Notebooks.yml](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl/blob/main/.github/workflows/Notebooks.yml) |
 | Test script, notebooks | [runtests.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl/blob/main/test/runtests.jl) |

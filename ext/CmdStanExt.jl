@@ -5,11 +5,13 @@
 module CmdStanExt
 
 using StatisticalRethinking
-import StatisticalRethinking: posterior_df, fit_summary, distr, loglik, plot_model_coef
-using StatisticalRethinking: estimparam
-using StatisticalRethinking.DataFrames: DataFrame, select, select!, Not, Cols
+import StatisticalRethinking: posterior_df, fit_summary, distr, loglik, plot_model_coef,
+    compare_with_stan, cmdstan_info
+using StatisticalRethinking: estimparam, draws_sampler
+using StatisticalRethinking.DataFrames: DataFrame, insertcols!, select, select!, Not, Cols
 using StatisticalRethinking.Distributions: Normal, MvNormal
-using CmdStan: CmdStan, StanResult, QuapResult, stan_summary, stan_variables
+using CmdStan: CmdStan, StanModel, StanResult, QuapResult, Sample, stan, stan_metadata,
+    stan_summary, stan_variables, cmdstan_home, cmdstan_version
 
 """
     posterior_df(fit::StanResult; nested = false) -> DataFrame
@@ -87,6 +89,38 @@ function plot_model_coef(fits::Vector{<:StanResult}, pars::Vector{Symbol};
             for (j, par) in enumerate(names(df)))
     end
     plot_model_coef(s, pars; mnames, fig, title, labels)
+end
+
+# Run the Stan version of a model next to its DynamicHMC or Turing translation
+function compare_with_stan(name::AbstractString, prog::AbstractString, data, post::DataFrame; kwargs...)
+    stan_name = replace(name, r"[^A-Za-z0-9_]" => "_") * "s"
+    compile_s = @elapsed sm = StanModel(stan_name, prog)
+    compare_with_stan(name, sm, data, post; compile_s, kwargs...)
+end
+
+function compare_with_stan(name::AbstractString, sm::StanModel, data, post::DataFrame;
+        sampler = nothing, method = Sample(), params = Symbol.(names(post)), compile_s = 0.0,
+        kwargs...)
+    label = isnothing(sampler) ? draws_sampler(post) : string(sampler)
+    label in ("dhmc", "turing") ||
+        throw(ArgumentError("`sampler` must be \"dhmc\" or \"turing\", not \"$label\""))
+    elapsed = label == "dhmc" ? dhmc_elapsed(post) : turing_elapsed(post)
+    stan_s = @elapsed fit = stan(sm, method; data, kwargs...)
+    comparison = insertcols!(compare_posteriors(post, posterior_df(fit), params;
+        labels = (label, "stan")), 1, :model => name)
+    chains_s = sum(t -> get(t, "Total", get(t, "Warm-up", 0.0) + get(t, "Sampling", 0.0)),
+        stan_metadata(fit).timing; init = 0.0)
+    timing = (; :model => String(name), Symbol(label, "_s") => elapsed, :stan_s => stan_s,
+        :stan_chains_s => chains_s, :stan_compile_s => compile_s)
+    (; comparison, timing, fit, model = sm)
+end
+
+function cmdstan_info()
+    home = try cmdstan_home() catch; nothing end
+    (statisticalrethinking = pkgversion(StatisticalRethinking),
+     cmdstan_jl = pkgversion(CmdStan),
+     cmdstan_home = home,
+     cmdstan_version = isnothing(home) ? nothing : cmdstan_version(home))
 end
 
 end # module

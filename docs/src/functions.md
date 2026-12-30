@@ -16,8 +16,8 @@ sr_datadir
 
 ## Posteriors and summaries
 
-These generic functions get their methods from the CmdStan extension
-(`using CmdStan`) and from the DynamicHMC and Turing support packages.
+These generic functions get their methods from the extension of each sampler;
+see [Using a sampler](@ref).
 
 ```@docs
 posterior_df
@@ -31,6 +31,53 @@ model_summary
 summary_value
 estimparam
 compare_posteriors
+```
+
+## CmdStan.jl
+
+Implemented in the CmdStan extension (`using CmdStan`).
+
+```@docs
+compare_with_stan
+cmdstan_info
+```
+
+## DynamicHMC.jl
+
+Implemented in the DynamicHMC extension (`using DynamicHMC`).
+
+```@docs
+dhmc_sample
+DHMCResult
+dhmc_quap
+DHMCQuap
+dhmc_summary
+draws_array
+tree_summary
+dhmc_elapsed
+OrderedVector
+```
+
+## Turing.jl
+
+Implemented in the Turing extension (`using Turing, MCMCChains`).
+[`draws_array`](@ref) also works on `Chains`.
+
+```@docs
+turing_sample
+turing_quap
+TuringQuap
+turing_summary
+sampler_summary
+turing_elapsed
+```
+
+## Linear regression
+
+```@docs
+Regression
+transformation
+turing_model
 ```
 
 ## Intervals, link and simulate

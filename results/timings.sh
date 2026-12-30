@@ -29,6 +29,7 @@ for nb in "$@"; do
     sleep 15
   done
   julia -t 4 --project="$project" timing.jl "$sampler" "$nb" > "$out/$nb.log" 2>&1
-  echo "$(date '+%F %T') $nb exit=$?" | tee -a "$out/progress.log"
+  code=$?
+  echo "$(date '+%F %T') $nb exit=$code" | tee -a "$out/progress.log"
 done
 echo "$(date '+%F %T') done" | tee -a "$out/progress.log"

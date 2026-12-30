@@ -2,20 +2,20 @@
 
 [Statistical Rethinking](https://xcelab.net/rm/statistical-rethinking/) (2nd edition) by Richard McElreath is a hands-on course: the book's R code, written with the "rethinking" package, is meant to be run, changed and run again. The [StatisticalRethinkingJulia](https://github.com/StatisticalRethinkingJulia) organization offers three Julia projects that work through the book's code, chapter by chapter, in [Pluto](https://plutojl.org) notebooks.
 
-StatisticalRethinking.jl is the shared base of these projects. It holds the "rethinking" datasets (`sr_datadir`) and the functions all three notebook projects use. Each project has a support package that re-exports StatisticalRethinking.jl and adds only the code for its own sampler.
+StatisticalRethinking.jl is the shared base of these projects. It holds the "rethinking" datasets (`sr_datadir`) and the functions the notebooks use. The code for each sampler is a package extension, which loads with that sampler's package (see [Using a sampler](@ref)).
 
 !!! note
+    v7 takes in the code of the three support packages, which are no longer needed (see [Moving from the support packages](@ref)).
+
     v6 dropped the support functions of StatisticalRethinking.jl v4 (`quap`, `precis`, the `Requires`-based Stan and Turing code, …). Code that still needs them should stay on v4.4.4 (see [For rethinking-2ed-julia users](@ref) below).
 
 ## The projects
 
-| Project | Sampler | Support package |
-|:--|:--|:--|
-| [StatisticalRethinkingCmdStanPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl) | [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) | [StatisticalRethinkingCmdStanPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl) |
-| [StatisticalRethinkingDHMCPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPluto.jl) | [DynamicHMC.jl](https://github.com/tpapp/DynamicHMC.jl) | [StatisticalRethinkingDHMCPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl) |
-| [StatisticalRethinkingTuringPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl) | [Turing.jl](https://github.com/TuringLang/Turing.jl) | [StatisticalRethinkingTuringPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPlutoSupport.jl) |
-
-All three support packages are registered.
+| Project | Sampler |
+|:--|:--|
+| [StatisticalRethinkingCmdStanPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl) | [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) |
+| [StatisticalRethinkingDHMCPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPluto.jl) | [DynamicHMC.jl](https://github.com/tpapp/DynamicHMC.jl) |
+| [StatisticalRethinkingTuringPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl) | [Turing.jl](https://github.com/TuringLang/Turing.jl) |
 
 **StatisticalRethinkingCmdStanPluto** is the reference project. Its models are the Stan programs that rethinking's `ulam()` generates, and where the book uses `quap()` it uses CmdStan.jl's quadratic approximation. Its 32 SR2 notebooks were checked box by box against the book's R code (R 4.6, rethinking 2.42, cmdstanr). It also has notebooks on causal inference and further explorations.
 
@@ -33,25 +33,25 @@ How the three compare, chapter by chapter, is in [Results per chapter](@ref); wh
 * To see the models written out in Julia, without a modelling language, use the **DynamicHMC** project.
 * To use a probabilistic programming language in Julia, use the **Turing** project.
 
-All three run on Julia 1.11 or later. The notebooks activate their project's environment (`~/.julia/dev/<project>`), so clone the project into `~/.julia/dev`; each project's README shows how. Each project installs its support package from the registry.
+All three run on Julia 1.11 or later. The notebooks activate their project's environment (`~/.julia/dev/<project>`), so clone the project into `~/.julia/dev`; each project's README shows how.
 
-## The support packages
+## StatisticalRethinking.jl
 
-StatisticalRethinking.jl v6 holds the "rethinking" datasets (`sr_datadir`, see [data/README.md](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/blob/master/data/README.md)) and the functions all three projects use: `link`, `simulate`, `hpdi`, `PI`, `lppd`, `psisloo`, `waic`, `compare_models`, `model_summary`, `summary_value`, `notebook_layout`, the Stan-style `*_lpmf` functions and `compare_posteriors` (see [Functions](@ref)). Package extensions add the plotting functions (`pairplot`, `plot_model_coef`, `trankplot`, … with Makie), the `DAG` functions (with CausalInference.jl and GraphViz) and, with CmdStan.jl loaded, `posterior_df`, `fit_summary`, `distr` and `loglik` for Stan results.
+StatisticalRethinking.jl holds the "rethinking" datasets (`sr_datadir`, see [data/README.md](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/blob/master/data/README.md)) and the functions the projects use: `link`, `simulate`, `hpdi`, `PI`, `lppd`, `psisloo`, `waic`, `compare_models`, `model_summary`, `summary_value`, `notebook_layout`, the Stan-style `*_lpmf` functions and `compare_posteriors` (see [Functions](@ref)).
 
-Each support package re-exports StatisticalRethinking.jl, so a notebook needs one `using` line, and adds what is unique to its sampler:
+Code that needs a heavy package is a package extension, which loads with that package:
 
-* **StatisticalRethinkingCmdStanPlutoSupport**: a thin wrapper that also re-exports CmdStan.jl.
-* **StatisticalRethinkingDHMCPlutoSupport**: `dhmc_sample`, `dhmc_quap`, `posterior_df` and `pointwise_loglik` of DynamicHMC results, `dhmc_summary`, `tree_summary`, `Regression` and `OrderedVector`. CmdStan.jl is a weak dependency, for `compare_with_stan`.
-* **StatisticalRethinkingTuringPlutoSupport**: `turing_sample`, `turing_quap`, `posterior_df` and `pointwise_loglik` of Turing results, `turing_summary`, `sampler_summary` and `Regression` as a Turing `@model`. CmdStan.jl is again a weak dependency.
+* the samplers: CmdStan.jl, DynamicHMC.jl and Turing.jl; see [Using a sampler](@ref);
+* the plotting functions (`pairplot`, `plot_model_coef`, `trankplot`, …), with Makie;
+* the `DAG` functions, with CausalInference.jl and GraphViz.
 
-So the organization has three layers: StatisticalRethinking.jl (datasets, shared functions, extensions), the three support packages (one per sampler), and the notebook projects. The design and the moves of v6 are described in [docs/v6_plan.md](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/blob/master/docs/v6_plan.md).
+So the organization has two layers: StatisticalRethinking.jl and the notebook projects. Until v6 there was a layer in between, with a support package for each sampler; see [Moving from the support packages](@ref). The design and the moves of v6 are described in [docs/v6_plan.md](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/blob/master/docs/v6_plan.md).
 
 ## For rethinking-2ed-julia users
 
 Max Lapan's [rethinking-2ed-julia](https://github.com/Shmuma/rethinking-2ed-julia) works through the book with Turing.jl in Jupyter notebooks. It is not part of the comparison in [Results per chapter](@ref).
 
-Its notebooks use the support functions of StatisticalRethinking.jl v4, which v6 dropped. Its `Manifest.toml` holds StatisticalRethinking v4.4.4, but its `Project.toml` has no compat bound, so updating the environment can move it to v6. Two ways to keep the notebooks working:
+Its notebooks use the support functions of StatisticalRethinking.jl v4, which v6 dropped. Its `Manifest.toml` holds StatisticalRethinking v4.4.4, but its `Project.toml` has no compat bound, so updating the environment can move it to a later version. Two ways to keep the notebooks working:
 
 1. **Stay on v4.4.4.** Add a compat entry to the project's `Project.toml`:
    ```toml
@@ -59,11 +59,11 @@ Its notebooks use the support functions of StatisticalRethinking.jl v4, which v6
    StatisticalRethinking = "=4.4.4"
    ```
    or pin it in the Julia REPL with `] pin StatisticalRethinking@4.4.4`.
-2. **Switch to a support package.** [StatisticalRethinkingTuringPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPlutoSupport.jl) re-exports StatisticalRethinking.jl v6, with the same datasets and most of the same helpers, next to Turing.jl helpers: replace `using StatisticalRethinking` by `using StatisticalRethinkingTuringPlutoSupport`. It plots with Makie.jl instead of StatisticalRethinkingPlots' Plots.jl, and some functions differ in name or arguments, so each notebook needs checking.
+2. **Switch to v7.** It has the same datasets and most of the same helpers: replace `using StatisticalRethinking` by `using StatisticalRethinking, Turing, MCMCChains`. It plots with Makie.jl instead of StatisticalRethinkingPlots' Plots.jl, and some functions differ in name or arguments, so each notebook needs checking.
 
 ## Running the notebooks
 
-Each project is a Julia environment with chapter-by-chapter Pluto notebooks. Installing a project pulls in both StatisticalRethinking.jl and the support package for its sampler, from the registry; you do not add them yourself. The projects run on Julia 1.11 or later. The example uses the CmdStan project; for the others, replace `CmdStan` by `DHMC` or `Turing`.
+Each project is a Julia environment with chapter-by-chapter Pluto notebooks. Installing a project pulls in StatisticalRethinking.jl and the packages of its sampler, from the registry; you do not add them yourself. The projects run on Julia 1.11 or later. The example uses the CmdStan project; for the others, replace `CmdStan` by `DHMC` or `Turing`.
 
 1. Clone the project into `~/.julia/dev` (the notebooks activate the environment at that path) and install its dependencies:
 
@@ -93,7 +93,7 @@ The datasets and shared functions can be used without the notebooks, e.g. for up
 ] add StatisticalRethinking
 ```
 
-To use them with a sampler, add that sampler's support package instead; it re-exports StatisticalRethinking.jl.
+To use them with a sampler, also add and load the packages of that sampler: CmdStan.jl; DynamicHMC.jl and TransformVariables.jl; or Turing.jl and MCMCChains.jl. See [Using a sampler](@ref).
 
 ## License
 

@@ -122,7 +122,7 @@ Each project's *Notebooks* workflow runs the same script every Monday, and can b
 
 ## Tests of the packages
 
-StatisticalRethinking.jl and the support packages have their own tests, of their functions. Run them with Julia's package manager, e.g.:
+StatisticalRethinking.jl has its own tests, of its functions. Run them with Julia's package manager, e.g.:
 
 ```julia
 using Pkg

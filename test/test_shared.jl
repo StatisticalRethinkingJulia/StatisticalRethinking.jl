@@ -1,5 +1,5 @@
 # Code shared by the DynamicHMC and Turing projects (moved here from their
-# support packages in v6).
+# support packages in v6 and v7).
 
 @testset "Stan-style lpmfs" begin
     for (k, n, eta) in [(0, 5, -1.3), (3, 10, 0.4), (7, 7, 2.0)]
@@ -33,9 +33,19 @@ end
 end
 
 @testset "generic functions" begin
-    # Declared here; methods come from the CmdStan extension and the support packages
+    # Declared here; the methods are in the extensions
     for f in (posterior_df, fit_summary, distr, pointwise_loglik)
         @test f isa Function
         @test parentmodule(f) === StatisticalRethinking
     end
+end
+
+@testset "Regression" begin
+    x1, x2 = randn(20), randn(20)
+    y = x1 .- x2
+    # The log density by hand
+    θ = (a = 0.1, b1 = 0.2, b2 = 0.3, sigma = 0.5)
+    @test Regression(y, (b1 = x1, b2 = x2), 1.0, 2.0)(θ) ≈ logpdf(Normal(0, 1), 0.1) +
+        logpdf(Normal(0, 2), 0.2) + logpdf(Normal(0, 2), 0.3) + logpdf(Exponential(1), 0.5) +
+        sum(logpdf.(Normal.(0.1 .+ 0.2 .* x1 .+ 0.3 .* x2, 0.5), y))
 end

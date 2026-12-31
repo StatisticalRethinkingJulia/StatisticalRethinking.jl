@@ -25,7 +25,7 @@ StatisticalRethinking.jl is the shared base of these projects. It holds the "ret
 
 The DynamicHMC and Turing notebooks end with the Stan version of their models. With `SRP_STAN=true` (and a CmdStan installation) they run both, show the posteriors side by side (`compare_posteriors`) and time both runs (`stan_timing`). Without it, they need neither CmdStan.jl nor CmdStan.
 
-How the three compare, chapter by chapter, is in [Results per chapter](@ref); where the CmdStan notebooks still differ from the book is in [Open items per chapter](@ref).
+How the three compare, chapter by chapter, is in [Results per chapter](@ref), and how long they take is in [Timings of the samplers](@ref); where the CmdStan notebooks still differ from the book is in [Open items per chapter](@ref).
 
 ## Which project to use
 

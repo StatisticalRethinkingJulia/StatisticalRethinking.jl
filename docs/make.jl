@@ -12,6 +12,7 @@ page_list = Array{Pair{String, Any}, 1}();
 append!(page_list, [Pair("Home", "index.md")])
 append!(page_list, [Pair("Using a sampler", "samplers.md")])
 append!(page_list, [Pair("Results per chapter", "results.md")])
+append!(page_list, [Pair("Timings of the samplers", "timings.md")])
 append!(page_list, [Pair("Open items per chapter", "open_items.md")])
 append!(page_list, [Pair("Testing the notebooks", "testing.md")])
 append!(page_list, [Pair("Guidelines for a book suite", "guidelines.md")])

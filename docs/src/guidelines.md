@@ -5,7 +5,7 @@ A *book suite* is the set of Julia packages and Pluto notebook projects that wor
 These guidelines describe how a suite is put together, so that they look and work the same. SR is the reference: where a guideline leaves something open, do what the SR repositories do.
 
 !!! note
-    Each suite used to have a third layer: a support package per sampler. In ARM, SR and ROS their code is now in the base package, as extensions. BW still has its support packages, and will follow.
+    Each suite used to have a third layer: a support package per sampler. Their code is now in the base packages, as extensions, and the notebooks no longer use the support packages.
 
 [Templates](#Templates) lists the files to copy.
 

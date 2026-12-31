@@ -1,6 +1,7 @@
 using StatisticalRethinking, Documenter
+using StatisticalRethinking: StatBookSuiteTools
 
-# Load the packages that activate StatisticalRethinking.jl's extensions, so the
+# Load the packages that activate the extensions, so the
 # docstrings of the extension methods are included as well.
 using CmdStan, DynamicHMC, Turing, MCMCChains
 using CausalInference, MetaGraphs, GraphViz, CairoMakie
@@ -20,11 +21,20 @@ append!(page_list, [Pair("Acknowledgements", "acknowledgements.md")]);
 append!(page_list, [Pair("References", "references.md")])
 append!(page_list, [Pair("Functions", "functions.md")])
 
+# Only the examples of this package: StatBookSuiteTools.jl runs those of its own functions
+doctest(StatisticalRethinking; manual = false)
+
 makedocs(
     format = Documenter.HTML(prettyurls = haskey(ENV, "GITHUB_ACTIONS")),
     root = DOC_ROOT,
-    modules = [StatisticalRethinking; [Base.get_extension(StatisticalRethinking, e)
-        for e in (:CmdStanExt, :DynamicHMCExt, :TuringExt, :CausalInferenceExt, :GraphVizExt, :MakieExt)]],
+    modules = [StatisticalRethinking; StatBookSuiteTools;
+        [Base.get_extension(StatisticalRethinking, e)
+            for e in (:CmdStanExt, :CausalInferenceExt, :GraphVizExt, :MakieExt)];
+        [Base.get_extension(StatBookSuiteTools, e)
+            for e in (:CmdStanExt, :DynamicHMCExt, :TuringExt, :MakieExt)]],
+    # The functions of StatBookSuiteTools.jl that the notebooks don't use are not listed
+    checkdocs_ignored_modules = [StatBookSuiteTools],
+    doctest = false,   # done above
     checkdocs = :exports,
     sitename = "StatisticalRethinking.jl",
     authors = "Rob Goedman and contributors.",

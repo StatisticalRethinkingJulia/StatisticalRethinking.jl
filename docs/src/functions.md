@@ -4,6 +4,8 @@ CurrentModule = StatisticalRethinking
 
 # Functions
 
+Most of these functions come from [StatBookSuiteTools.jl](https://github.com/StatisticalRethinkingJulia/StatBookSuiteTools.jl) and are exported here.
+
 ```@docs
 StatisticalRethinking
 ```
@@ -16,7 +18,7 @@ sr_datadir
 
 ## Posteriors and summaries
 
-These generic functions get their methods from the extension of each sampler;
+These functions get their methods when the package of the sampler is loaded;
 see [Using a sampler](@ref).
 
 ```@docs
@@ -35,7 +37,7 @@ compare_posteriors
 
 ## CmdStan.jl
 
-Implemented in the CmdStan extension (`using CmdStan`).
+These need `using CmdStan`.
 
 ```@docs
 compare_with_stan
@@ -44,7 +46,7 @@ cmdstan_info
 
 ## DynamicHMC.jl
 
-Implemented in the DynamicHMC extension (`using DynamicHMC`).
+These need `using DynamicHMC`.
 
 ```@docs
 dhmc_sample
@@ -60,7 +62,7 @@ OrderedVector
 
 ## Turing.jl
 
-Implemented in the Turing extension (`using Turing, MCMCChains`).
+These need `using Turing, MCMCChains`.
 [`draws_array`](@ref) also works on `Chains`.
 
 ```@docs
@@ -157,8 +159,8 @@ Main.CausalInference.list_backdoor_adjustment(::AbstractDAG, ::Symbol, ::Symbol)
 
 ## Plotting
 
-Implemented in the Makie extension (`using CairoMakie`); `plot_model_coef` for
-Stan fits in the CmdStan extension.
+These need `using CairoMakie`, except `getellipsepoints`; `plot_model_coef` for Stan fits
+also needs `using CmdStan`.
 
 ```@docs
 trankplot
@@ -166,7 +168,6 @@ plot_chains
 pairplot
 plot_model_coef
 getellipsepoints
-_getellipsepoints
 ```
 
 ## Stan-style log probability functions

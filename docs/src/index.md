@@ -2,7 +2,7 @@
 
 [Statistical Rethinking](https://xcelab.net/rm/statistical-rethinking/) (2nd edition) by Richard McElreath is a hands-on course: the book's R code, written with the "rethinking" package, is meant to be run, changed and run again. The [StatisticalRethinkingJulia](https://github.com/StatisticalRethinkingJulia) organization offers three Julia projects that work through the book's code, chapter by chapter, in [Pluto](https://plutojl.org) notebooks.
 
-StatisticalRethinking.jl is the shared base of these projects. It holds the "rethinking" datasets (`sr_datadir`) and the functions the notebooks use. The code for each sampler is a package extension, which loads with that sampler's package (see [Using a sampler](@ref)).
+StatisticalRethinking.jl is the shared base of these projects. It holds the "rethinking" datasets (`sr_datadir`) and the functions the notebooks use. Most of those functions come from [StatBookSuiteTools.jl](https://github.com/StatisticalRethinkingJulia/StatBookSuiteTools.jl), which this suite shares with those of other books. The code for each sampler loads with that sampler's package (see [Using a sampler](@ref)).
 
 !!! note
     v7 takes in the code of the three support packages, which are no longer needed (see [Moving from the support packages](@ref)).
@@ -37,15 +37,15 @@ All three run on Julia 1.11 or later. The notebooks activate their project's env
 
 ## StatisticalRethinking.jl
 
-StatisticalRethinking.jl holds the "rethinking" datasets (`sr_datadir`, see [data/README.md](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/blob/master/data/README.md)) and the functions the projects use: `link`, `simulate`, `hpdi`, `PI`, `lppd`, `psisloo`, `waic`, `compare_models`, `model_summary`, `summary_value`, `notebook_layout`, the Stan-style `*_lpmf` functions and `compare_posteriors` (see [Functions](@ref)).
+StatisticalRethinking.jl holds the "rethinking" datasets (`sr_datadir`, see [data/README.md](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/blob/master/data/README.md)) and the functions that only this suite uses, such as `PI`, `compare_models`, `sim_happiness`, `pairplot` and the `DAG` functions. It also exports the functions of StatBookSuiteTools.jl that the notebooks use: `link`, `simulate`, `hpdi`, `lppd`, `psisloo`, `waic`, `model_summary`, `summary_value`, `notebook_layout`, the Stan-style `*_lpmf` functions, `compare_posteriors` and those for the samplers (see [Functions](@ref)).
 
-Code that needs a heavy package is a package extension, which loads with that package:
+Code that needs a heavy package is a package extension, here or in StatBookSuiteTools.jl, which loads with that package:
 
 * the samplers: CmdStan.jl, DynamicHMC.jl and Turing.jl; see [Using a sampler](@ref);
 * the plotting functions (`pairplot`, `plot_model_coef`, `trankplot`, …), with Makie;
 * the `DAG` functions, with CausalInference.jl and GraphViz.
 
-So the organization has two layers: StatisticalRethinking.jl and the notebook projects. Until v6 there was a layer in between, with a support package for each sampler; see [Moving from the support packages](@ref). The design and the moves of v6 are described in [docs/v6_plan.md](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/blob/master/docs/v6_plan.md).
+So the suite has two layers: StatisticalRethinking.jl and the notebook projects. Below them is StatBookSuiteTools.jl, with the code that several book suites share. Until v6 there was a layer in between, with a support package for each sampler; see [Moving from the support packages](@ref). The design and the moves of v6 are described in [docs/v6_plan.md](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/blob/master/docs/v6_plan.md).
 
 ## For rethinking-2ed-julia users
 

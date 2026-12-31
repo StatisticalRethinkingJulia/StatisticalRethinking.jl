@@ -1,15 +1,4 @@
 """
-    loglik(x)
-
-Pointwise log likelihood, draws × observations: a matrix is returned as is; for
-a `StanResult` or `QuapResult` it is taken from the `log_lik` columns of its
-draws (a `vector[N] log_lik` in `generated quantities`; the CmdStanExt
-extension, needs `using CmdStan`). For DynamicHMC and Turing results, see
-`pointwise_loglik`.
-"""
-loglik(x::AbstractMatrix{<:Real}) = x
-
-"""
     compare_models(models::Pair...; criterion = :WAIC, digits = 1)
 
 Compare models as R's `compare()` does. Each model is a pair `name => model`,
@@ -54,5 +43,4 @@ function compare_models(models::Pair...; criterion::Symbol = :WAIC,
 end
 
 export
-    loglik,
     compare_models

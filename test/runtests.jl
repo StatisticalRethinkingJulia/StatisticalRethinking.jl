@@ -1,4 +1,5 @@
 using StatisticalRethinking
+using StatisticalRethinking: StatBookSuiteTools
 using Test
 
 # Before a sampler is loaded, an error says which package to load
@@ -8,9 +9,9 @@ using Test
     catch e
         sprint(showerror, e)
     end
-    @test Base.get_extension(StatisticalRethinking, :CmdStanExt) === nothing
-    @test Base.get_extension(StatisticalRethinking, :DynamicHMCExt) === nothing
-    @test Base.get_extension(StatisticalRethinking, :TuringExt) === nothing
+    @test Base.get_extension(StatBookSuiteTools, :CmdStanExt) === nothing
+    @test Base.get_extension(StatBookSuiteTools, :DynamicHMCExt) === nothing
+    @test Base.get_extension(StatBookSuiteTools, :TuringExt) === nothing
     @test occursin("using CmdStan", hint(compare_with_stan, "m", "", nothing, DataFrame()))
     @test occursin("using CmdStan", hint(cmdstan_info))
     @test occursin("using DynamicHMC", hint(dhmc_sample, identity, nothing))
@@ -18,11 +19,6 @@ using Test
     @test occursin("using DynamicHMC", hint(dhmc_quap, identity, nothing))
     @test occursin("using Turing, MCMCChains", hint(turing_sample, nothing))
     @test occursin("using Turing, MCMCChains", hint(turing_quap, nothing))
-    # The sampler of a table of draws
-    post = DataFrame(a = [1.0, 2.0])
-    @test_throws "sampler" StatisticalRethinking.draws_sampler(post)
-    metadata!(post, "turing_elapsed", 1.0; style = :note)
-    @test StatisticalRethinking.draws_sampler(post) == "turing"
 end
 
 using CmdStan     # loads the CmdStanExt extension; running Stan needs ENV["CMDSTAN"]

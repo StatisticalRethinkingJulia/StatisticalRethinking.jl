@@ -1,6 +1,6 @@
 # Using a sampler
 
-StatisticalRethinking.jl works with three samplers. The code for each is a [package extension](https://pkgdocs.julialang.org/v1/creating-packages/#Conditional-loading-of-code-in-packages-(Extensions)): it loads when you load the packages of that sampler next to StatisticalRethinking.jl.
+StatisticalRethinking.jl works with three samplers. The code for each is a [package extension](https://pkgdocs.julialang.org/v1/creating-packages/#Conditional-loading-of-code-in-packages-(Extensions)): it loads when you load the packages of that sampler next to StatisticalRethinking.jl. The extensions are in [StatBookSuiteTools.jl](https://github.com/StatisticalRethinkingJulia/StatBookSuiteTools.jl), which StatisticalRethinking.jl loads.
 
 | Sampler | Load with | Adds |
 |:--|:--|:--|

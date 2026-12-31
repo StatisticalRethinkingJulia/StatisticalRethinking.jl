@@ -12,7 +12,7 @@
 
 The StatisticalRethinkingJulia organization offers three Julia projects that work through the book's code, chapter by chapter, in [Pluto](https://plutojl.org) notebooks.
 
-StatisticalRethinking.jl is their shared base: the "rethinking" datasets (`sr_datadir`) and the functions the notebooks use. The code for each sampler is a package extension, which loads with that sampler's package.
+StatisticalRethinking.jl is their shared base: the "rethinking" datasets (`sr_datadir`) and the functions the notebooks use. Most of those functions come from [StatBookSuiteTools.jl](https://github.com/StatisticalRethinkingJulia/StatBookSuiteTools.jl), which this suite shares with those of other books. The code for each sampler loads with that sampler's package.
 
 > **Note:** v7 takes in the code of the three support packages (`StatisticalRethinkingCmdStanPlutoSupport`, `...DHMCPlutoSupport` and `...TuringPlutoSupport`), which are no longer needed; [Moving from the support packages](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/samplers/#Moving-from-the-support-packages) shows what changes. v6 dropped the support functions of StatisticalRethinking.jl v4 (`quap`, `precis`, the `Requires`-based Stan and Turing code, …). Code that still needs them, such as Max Lapan's rethinking-2ed-julia, should stay on v4.4.4; the [documentation](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/#For-rethinking-2ed-julia-users) shows how.
 

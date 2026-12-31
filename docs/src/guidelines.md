@@ -29,21 +29,24 @@ Below, `ORG` is the organization, `BASE` the base package, `NB` a notebook proje
 **Base package.** Everything the three notebook projects share:
 
 * the book's datasets, in `data/`, and one function that returns their path (`sr_datadir`); `data/README.md` lists the datasets, with their contents, original sources and license;
-* the functions used by the projects: summaries, intervals, model comparison, plotting, and the code for each sampler;
+* the functions that only this suite uses;
+* the exports: the base package loads StatBookSuiteTools.jl and exports the functions that its notebooks use;
 * the documentation of the suite as a whole.
+
+**Shared package.** [StatBookSuiteTools.jl](https://github.com/StatisticalRethinkingJulia/StatBookSuiteTools.jl) holds the functions that at least two suites use: summaries, intervals, model comparison, plotting, and the code for each sampler. It has nothing for one book. While it is at version 0.x, a change in results or behaviour gets a new minor version. A base package allows one minor version in `[compat]`, and moves to the next when its notebooks have been checked. ARM and SR use it; ROS and BW still have their own copies and follow.
 
 Code that needs a heavy package (a sampler, Makie, CausalInference, …) is a package extension in `ext/`, with a documented stub in `src/`:
 
 * The extension of a sampler loads with that sampler's package: `using CmdStan`, `using DynamicHMC`, or `using Turing, MCMCChains`.
-* An extension can only load the packages that trigger it and the dependencies of the base package. So the smaller packages a sampler extension needs (ForwardDiff, TransformVariables, Optim, …) are ordinary dependencies.
+* An extension can only load the packages that trigger it and the dependencies of the package it belongs to. So the smaller packages a sampler extension needs (ForwardDiff, TransformVariables, Optim, …) are ordinary dependencies.
 * An extension can't export names. Each function it adds has a stub in `src/samplers/`, with the docstring and the `export`. The result types are there too, and code that needs no sampler, such as the summary of a table of draws.
-* An error hint says which package to load when a function is called without its sampler (`EXTENSION_FUNCTIONS` in `src/interface.jl`).
+* An error hint says which package to load when a function is called without its sampler (`EXTENSION_FUNCTIONS` in `src/interface.jl` of StatBookSuiteTools.jl).
 
 **Notebook project.** The notebooks, their environment and the test script. A function that more than one notebook needs belongs in a package.
 
 Two rules keep the packages clean:
 
-* Every function in a package is used by its notebooks, helps to run or check them (such as `cmdstan_info`), or is a documented shortcut for readers' own models (such as `Regression`). Remove the rest.
+* Every function in a base package is used by its notebooks, helps to run or check them (such as `cmdstan_info`), or is a documented shortcut for readers' own models (such as `Regression`). Remove the rest.
 * Code that more than one extension needs goes in `src/`.
 
 ### Registration
@@ -222,11 +225,13 @@ Its pages are: Home, Using a sampler, Results per chapter, Open items per chapte
 2. `docs/make.jl`: load those packages, and list the extensions in `modules`. Documenter only finds docstrings in the modules listed there:
    ```julia
    using PKG, Documenter
+   using PKG: StatBookSuiteTools
    using CmdStan   # activates the CmdStan extension
 
    makedocs(
        sitename = "PKG.jl",
-       modules = [PKG, Base.get_extension(PKG, :CmdStanExt)],
+       modules = [PKG, StatBookSuiteTools, Base.get_extension(StatBookSuiteTools, :CmdStanExt)],
+       checkdocs_ignored_modules = [StatBookSuiteTools],
        checkdocs = :exports,
        repo = Remotes.GitHub("ORG", "PKG.jl"),
        format = Documenter.HTML(prettyurls = haskey(ENV, "GITHUB_ACTIONS"), edit_link = "main"),
@@ -344,11 +349,11 @@ gh release create vX.Y.Z -R ORG/PKG.jl --verify-tag --title vX.Y.Z --notes "..."
 
 This order worked for SR:
 
-1. Move shared code and data to the base package.
+1. Move the data and the code that the notebooks share to the base package, and take what StatBookSuiteTools.jl has from there.
 2. Set up the workflows, keys, coverage and compat entries in all repositories.
 3. Base package: shorten the README, build the documentation, document all exported functions.
 4. Notebook projects: make Stan optional, update the test script, split the workflow.
-5. Move the code for each sampler to extensions of the base package.
+5. Use the sampler code of StatBookSuiteTools.jl.
 6. Release and register the base package, then switch the notebook projects to it.
 7. Link everything together, and check the links.
 
@@ -371,9 +376,9 @@ Packages:
 
 Base package:
 
-* holds all data and all shared code
+* holds all data, and the code that only this suite uses
 * pages for results, open items and testing
-* code for a sampler in an extension, with documented stubs in `src/samplers/`
+* uses StatBookSuiteTools.jl for the samplers and the other shared functions
 
 Notebook projects:
 
@@ -393,6 +398,6 @@ Notebook projects:
 | README, notebooks | [StatisticalRethinkingTuringPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl/blob/main/README.md) |
 | Documentation, base | [StatisticalRethinking.jl/docs](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/tree/master/docs) |
 | Workflows, packages | [StatisticalRethinking.jl/.github](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/tree/master/.github) |
-| Extensions | [StatisticalRethinking.jl/ext](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl/tree/master/ext) |
+| Extensions | [StatBookSuiteTools.jl/ext](https://github.com/StatisticalRethinkingJulia/StatBookSuiteTools.jl/tree/main/ext) |
 | Workflow, notebooks | [Notebooks.yml](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl/blob/main/.github/workflows/Notebooks.yml) |
 | Test script, notebooks | [runtests.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl/blob/main/test/runtests.jl) |
